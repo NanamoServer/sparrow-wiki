@@ -86,7 +86,7 @@
 | `/suicide` | 自杀。 | `sparrow.command.suicide` |
 | `/patrol [targets]` | 轮流巡查玩家，支持跨服。 | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | 让本服玩家发言。 | `sparrow.command.force_say` |
-| `/sudo <player> <command>` | 让本服玩家执行命令。 | `sparrow.command.sudo` |
+| `/sudo <player> <command>` | 让玩家以自己的权限执行命令，支持跨服。 | `sparrow.command.sudo` |
 
 ## 传送
 
@@ -95,6 +95,8 @@
 | `/world <world> [targets] [--location <x> <y> <z>] [--unsafe]` | 前往本服指定世界。 | `sparrow.command.world[.other]` |
 | `/top-block [targets]` | 前往当前方块列的顶部。 | `sparrow.command.top_block[.other]` |
 | `/tp-offline <player> [target] [--silent]` | 将自己或本服 target 送到玩家记录的退出位置。 | `sparrow.command.tp_offline` |
+| `/sparrow tp [targets] <destination> [-s]` | 按原版 `/tp` 的方式，将自己或本服实体传送到本服实体身边。 | `sparrow.command.tp[.other]` |
+| `/sparrow tppos <x> <y> <z> [targets] [--rotation <yaw> <pitch>] [--facing <x> <y> <z>\|--facing-entity <entity>] [-s]` | 将自己或本服实体传送到当前世界的坐标。 | `sparrow.command.tppos[.other]` |
 | `/server <server> [targets]` | 切换子服。 | `sparrow.command.server[.other]` |
 | `/spawn` | 前往配置中的出生点。 | `sparrow.command.spawn` |
 | `/back [player] [--unsafe] [--silent]` | 返回上一次传送前的位置。 | `sparrow.command.back[.other]` |
@@ -167,6 +169,7 @@
 - `rtp-range` 支持 `--center-x`、`--center-z`、`--min-y`、`--max-y`、`--silent`，详见[随机传送](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/rtp.mdx)。
 - `edit-home` 和 `edit-warp` 的 `rename`、`relocate` 分别需要在基础权限后追加 `.rename`、`.relocate`。编辑他人的家还需要 `.other`。
 - 参见[高亮命令参数](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/highlight.mdx)和[高亮 API](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/api/highlight.mdx)。
+- `tp` 和 `tppos` 的坐标和 `--rotation` 支持 `~`、`^`，以命令源为基准计算，`execute positioned/at/in` 同样生效。不写 `--rotation` 时目标保持各自的朝向。`--facing-entity` 朝向本服实体的脚部。只有目标中包含自己以外的实体时才需要 `.other`。
 
 消息与物品文本使用 MiniMessage。PlaceholderAPI 用 `<papi:占位符>` 或 `<papi:占位符:默认值>`；`item-name` 和 `custom-name` 可用 `--json` 输入 JSON。
 

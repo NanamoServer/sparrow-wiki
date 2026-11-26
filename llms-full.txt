@@ -112,7 +112,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/suicide` | Kill yourself. | `sparrow.command.suicide` |
 | `/patrol [targets]` | Cycle through players for patrol, including across servers. | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | Make a local player send a chat message. | `sparrow.command.force_say` |
-| `/sudo <player> <command>` | Make a local player execute a command. | `sparrow.command.sudo` |
+| `/sudo <player> <command>` | Make a player execute a command with their own permissions, including across servers. | `sparrow.command.sudo` |
 
 ## Teleportation
 
@@ -121,6 +121,8 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/world <world> [targets] [--location <x> <y> <z>] [--unsafe]` | Travel to a world on this server. | `sparrow.command.world[.other]` |
 | `/top-block [targets]` | Move to the top of the current block column. | `sparrow.command.top_block[.other]` |
 | `/tp-offline <player> [target] [--silent]` | Send yourself or a local target to a player's recorded logout location. | `sparrow.command.tp_offline` |
+| `/sparrow tp [targets] <destination> [-s]` | Teleport yourself or local entities to a local entity, as vanilla `/tp` does. | `sparrow.command.tp[.other]` |
+| `/sparrow tppos <x> <y> <z> [targets] [--rotation <yaw> <pitch>] [--facing <x> <y> <z>\|--facing-entity <entity>] [-s]` | Teleport yourself or local entities to coordinates in the current world. | `sparrow.command.tppos[.other]` |
 | `/server <server> [targets]` | Transfer to another backend. | `sparrow.command.server[.other]` |
 | `/spawn` | Travel to the configured spawn. | `sparrow.command.spawn` |
 | `/back [player] [--unsafe] [--silent]` | Return to the previous teleport departure point. | `sparrow.command.back[.other]` |
@@ -193,6 +195,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 - `rtp-range` accepts `--center-x`, `--center-z`, `--min-y`, `--max-y` and `--silent`; see [Random teleport](https://nanamoserver.github.io/sparrow-wiki/features/rtp.mdx).
 - The `rename` and `relocate` branches of `edit-home` and `edit-warp` require `.rename` and `.relocate` appended to the base permission. Editing another owner's home also requires `.other`.
 - See the [command options](https://nanamoserver.github.io/sparrow-wiki/features/highlight.mdx) and the [Highlight API](https://nanamoserver.github.io/sparrow-wiki/api/highlight.mdx).
+- `tp` and `tppos` Coordinates and `--rotation` accept `~` and `^`, measured from the command source, so `execute positioned/at/in` applies. Without `--rotation`, targets keep their own facing. `--facing-entity` faces the feet of a local entity. `.other` is required only when the targets include someone other than yourself.
 
 Messages and item text use MiniMessage. Use `<papi:placeholder>` or `<papi:placeholder:default>` for PlaceholderAPI. `item-name` and `custom-name` accept JSON with `--json`.
 
@@ -858,7 +861,7 @@ Module `back` · Configuration `features/back.yaml`
 
 `--unsafe` allows the original coordinates when no safe location is found; `--silent` hides command feedback.
 
-`back.teleport-causes` records `COMMAND` and `PLUGIN` by default. `back.join-grace-seconds` ignores ordinary teleports during the first 3 seconds after joining. `deathback.record-death` controls recording of new death locations.
+`back.teleport-causes` records `COMMAND` and `PLUGIN` by default. Cross-server arrivals are checked against the cause the teleport was started with. `back.join-grace-seconds` ignores ordinary teleports during the first 3 seconds after joining. `deathback.record-death` controls recording of new death locations.
 
 Configure their cooldowns and warmups separately under `back.teleport-options` and `deathback.teleport-options`; see [Teleport options](https://nanamoserver.github.io/sparrow-wiki/teleport/overview.mdx).
 
@@ -1492,6 +1495,8 @@ Call `confirmation.complete(null)` to confirm, or `pending.cancel()` to cancel. 
 
 ## Extensions
 
+`cause(TeleportCause)` sets the teleport cause, `PLUGIN` by default. A move on the destination server uses it for `PlayerTeleportEvent`, and a cross-server arrival reports it through `TeleportArriveEvent#cause()`. Listeners and processors on the destination server read it with `TeleportContext#getCause()`.
+
 `context(new TeleportContext())` carries NBT parameters and belongs to the request after submission. Setting `TeleportContext.UNSAFE` to `true` lets `FindSafeLoc` fall back to its input coordinates when the search fails. RTP does not use this fallback.
 
 | Extension interface | Type registry |
@@ -1505,7 +1510,7 @@ Implement `type()` and `toNbt()`, then register a decoder with the corresponding
 
 Put restrictions in `SafetyRule` when a search should continue trying candidates. RTP's `testBeforeResolve` can check X/Z early and return `PASS`, `REJECT` or `DEFER`; `DEFER` calls `test` after resolving Y. A later target processor's rejection does not restart RTP, and relocated coordinates are not rechecked against earlier area restrictions.
 
-`TeleportRequestEvent` and `TeleportReadyEvent` run on the destination server before resolution and after target processing; both are cancellable. `TeleportArriveEvent` exposes departure and arrival locations after a cross-server arrival.
+`TeleportRequestEvent` and `TeleportReadyEvent` run on the destination server before resolution and after target processing; both are cancellable. `TeleportArriveEvent` exposes departure and arrival locations and the teleport cause after a cross-server arrival.
 
 # Waypoint API
 
@@ -1744,7 +1749,7 @@ Use `Cooldown` when a player should wait before repeating an action, even after 
 
 ## Define a cooldown
 
-Add the Sparrow build used on your server as a `compileOnly` dependency and declare Sparrow as a server dependency so it loads first. Use your plugin's own namespace and give each action a separate ID. `Cooldown.of(...)` only records the ID, so you can call it in a static field initializer.
+Add the Sparrow build used on your server as a `compileOnly` dependency and declare Sparrow as a server dependency so it loads first. The entry point is `net.momirealms.sparrow.service.cooldown.Cooldown`, and IDs are `net.momirealms.sparrow.util.SparrowKey` values. Use your plugin's own namespace and give each action a separate ID. `Cooldown.of(...)` only records the ID, so you can call it in a static field initializer.
 
 ```java
 private static final Cooldown KIT_MENU = Cooldown.of(new SparrowKey("myplugin", "kit_menu"));
@@ -1806,7 +1811,7 @@ Both `check` and `tryStart` return a `CooldownCheck`. The outcome determines whi
 | - | - |
 | `whenReady(action)` | Continue when the player can proceed. For `check`, this means the player had no active cooldown at the time of the check. For `tryStart` with a positive duration, the cooldown has already started. |
 | `whenCooling(action)` | Show the remaining time. The `Duration` is rounded up to whole seconds, so even a fraction of a second displays as at least one second. |
-| `onError(action)` | Handle a failed check. The ready and cooling callbacks run only on a successful check. |
+| `onError(action)` | Handle a failed check, for example when Redis is unavailable. The ready and cooling callbacks run only on a successful check. Without an `onError` callback, a failed check leaves no trace. |
 | `future()` | Compose the check with other asynchronous work or get the remaining time in milliseconds. `Duration.ZERO` corresponds to `whenReady`. The future is for observing the result. Leave completion and cancellation to Sparrow. |
 
 For code that previously called `remaining(playerId)`, use `check(playerId).future()`.
@@ -1820,7 +1825,7 @@ Callbacks can run on the Redis thread. If the result is already ready, the callb
 | `check(playerId)` | Returns a `CooldownCheck` for the current state without changing the cooldown. |
 | `tryStart(playerId, duration)` | Checks and starts the cooldown in one operation and returns a `CooldownCheck`. With `Duration.ZERO`, the result is immediately ready without a Redis request, even if a cooldown already exists. |
 | `start(playerId, duration)` | Sets a new cooldown from the time of the write, replacing any existing one. `Duration.ZERO` leaves the current state alone. Returns a `CompletableFuture<Void>` for the write. |
-| `clear(playerId)` | Ends the current cooldown early and returns a `CompletableFuture<Void>` for the removal. It can be used to undo a `tryStart` when the action fails. If a new cooldown may have started in the meantime, coordinate the rollback in your plugin so you do not clear the newer entry. |
+| `clear(playerId)` | Ends the current cooldown early and returns a `CompletableFuture<Void>` for the removal. It does nothing if the player has no cooldown. It can be used to undo a `tryStart` when the action fails. If a new cooldown may have started in the meantime, coordinate the rollback in your plugin so you do not clear the newer entry. |
 
 Use `Duration.ZERO` to bypass starting a cooldown, or a positive duration of at least one millisecond. If you use `check` followed by `start` and a zero duration should bypass the cooldown entirely, skip `check` as well.
 
@@ -1839,7 +1844,7 @@ Add the Sparrow build used on your server as a `compileOnly` dependency and decl
 | `Countdown.syncBuilder()` | Counts server ticks and runs tasks on the player's owning thread. Server lag can stretch the wait. | `interval(int ticks)`, defaults to 1 tick. `onTick` runs at each interval between start and finish. |
 | `Countdown.asyncBuilder()` | Counts elapsed time and runs tasks asynchronously. Use it for reads and display updates, and schedule any player or world changes on the appropriate thread. | `interval(long millis)`, defaults to 50 ms. `onSecond` runs at the start and when the displayed second changes. A long interval can skip seconds. |
 
-Set a non-negative `duration(Duration)` before calling `start(player)`. Use a fresh builder and fresh stateful tasks for each countdown. `start` accepts a Bukkit `Player` or `BukkitSparrowPlayer` and can be called from any thread. The synchronous builder converts the duration in milliseconds to ticks, rounding up at 50 ms per tick. With `Duration.ZERO`, the countdown finishes as soon as it starts and still runs its start and end callbacks. The interval controls task updates. The duration controls when the countdown ends.
+Set a non-negative `duration(Duration)` before calling `start(player)`. Use a fresh builder and fresh stateful tasks for each countdown. `start` throws `IllegalStateException` if the duration is missing or the builder has already been used. A negative duration or an interval below 1 throws `IllegalArgumentException` when it is set. `start` accepts a Bukkit `Player` or `BukkitSparrowPlayer` and can be called from any thread. The synchronous builder converts the duration in milliseconds to ticks, rounding up at 50 ms per tick. With `Duration.ZERO`, the countdown finishes as soon as it starts and still runs its start and end callbacks. The interval controls task updates. The duration controls when the countdown ends.
 
 ## Run an action after a tick-based countdown
 
@@ -1890,12 +1895,14 @@ Replace `lobby` and `world` with your server ID and destination world. The [Tele
 | `cancelOnMove(distance)` | Checks at each interval. Cancels with `MOVED` if the player is farther than `distance` blocks from the start or changes worlds. |
 | `cancelOnDamage()` | Cancels with `DAMAGED` when the player takes damage. Cancelled damage events do not count. |
 
+When the countdown ends, the action bar, subtitle, and boss bar are cleared. Messages already sent to chat stay.
+
 Display tasks accept a function from the session to an Adventure `Component`, or a `TranslatableComponent` whose first argument is filled with the remaining seconds. `remainingSeconds()` rounds up, and `progress()` gives the remaining fraction between 0 and 1. Use `remainingTicks()` or `remainingMillis()` when you need the builder's native unit.
 
 For custom behavior, implement `CountdownTask<CountdownSession>` and attach it with `task(...)`. You can override `onStart`, `onTick`, or `onEnd`. Tasks run in the order you add them. `onEnd` runs for tasks that received `onStart`, with a `null` reason on natural completion. Use `CountdownTask<SyncCountdownSession>` or `CountdownTask<AsyncCountdownSession>` for tasks that need methods specific to one builder. During disconnect or shutdown, cleanup callbacks can run on the thread that ends the session.
 
 ## Observe or stop a countdown
 
-Keep the session returned by `start`. Call `session.cancel(Countdown.CANCELLED)` to stop it, or pass your own `SparrowKey` to report a feature-specific reason. The call returns `true` if it ended the countdown. The result future completes normally when time runs out and exceptionally with `CountdownCancelledException` when the countdown is interrupted through `cancel(reason)`. Call `reason()` on the exception to read the key. Cancelling the future itself with `session.result().cancel(false)` also stops the countdown and gives cleanup callbacks the reason `Countdown.CANCELLED`.
+Keep the session returned by `start`. Call `session.cancel(Countdown.CANCELLED)` to stop it, or pass your own `SparrowKey` to report a feature-specific reason. The call returns `true` if it ended the countdown. The result future completes normally when time runs out and exceptionally with `CountdownCancelledException` when the countdown is interrupted through `cancel(reason)`. Call `reason()` on the exception to read the key, or use `isMoved()`, `isDamaged()`, `isReplaced()`, `isQuit()`, and `isCancelled()` to test for the built-in reasons. Cancelling the future itself with `session.result().cancel(false)` also stops the countdown and gives cleanup callbacks the reason `Countdown.CANCELLED`.
 
 Use `onFinish` when time runs out and `onCancel` to read the reason for an interruption. If the countdown is interrupted before it starts, `onCancel` may never run. If the player is already unavailable on the current server, `start` returns a session that has already ended with `Countdown.QUIT`, and no tasks run. The result future can complete before cleanup, and its callbacks have no player-thread guarantee.

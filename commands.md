@@ -86,7 +86,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/suicide` | Kill yourself. | `sparrow.command.suicide` |
 | `/patrol [targets]` | Cycle through players for patrol, including across servers. | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | Make a local player send a chat message. | `sparrow.command.force_say` |
-| `/sudo <player> <command>` | Make a local player execute a command. | `sparrow.command.sudo` |
+| `/sudo <player> <command>` | Make a player execute a command with their own permissions, including across servers. | `sparrow.command.sudo` |
 
 ## Teleportation
 
@@ -95,6 +95,8 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/world <world> [targets] [--location <x> <y> <z>] [--unsafe]` | Travel to a world on this server. | `sparrow.command.world[.other]` |
 | `/top-block [targets]` | Move to the top of the current block column. | `sparrow.command.top_block[.other]` |
 | `/tp-offline <player> [target] [--silent]` | Send yourself or a local target to a player's recorded logout location. | `sparrow.command.tp_offline` |
+| `/sparrow tp [targets] <destination> [-s]` | Teleport yourself or local entities to a local entity, as vanilla `/tp` does. | `sparrow.command.tp[.other]` |
+| `/sparrow tppos <x> <y> <z> [targets] [--rotation <yaw> <pitch>] [--facing <x> <y> <z>\|--facing-entity <entity>] [-s]` | Teleport yourself or local entities to coordinates in the current world. | `sparrow.command.tppos[.other]` |
 | `/server <server> [targets]` | Transfer to another backend. | `sparrow.command.server[.other]` |
 | `/spawn` | Travel to the configured spawn. | `sparrow.command.spawn` |
 | `/back [player] [--unsafe] [--silent]` | Return to the previous teleport departure point. | `sparrow.command.back[.other]` |
@@ -167,6 +169,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 - `rtp-range` accepts `--center-x`, `--center-z`, `--min-y`, `--max-y` and `--silent`; see [Random teleport](https://nanamoserver.github.io/sparrow-wiki/features/rtp.mdx).
 - The `rename` and `relocate` branches of `edit-home` and `edit-warp` require `.rename` and `.relocate` appended to the base permission. Editing another owner's home also requires `.other`.
 - See the [command options](https://nanamoserver.github.io/sparrow-wiki/features/highlight.mdx) and the [Highlight API](https://nanamoserver.github.io/sparrow-wiki/api/highlight.mdx).
+- `tp` and `tppos` Coordinates and `--rotation` accept `~` and `^`, measured from the command source, so `execute positioned/at/in` applies. Without `--rotation`, targets keep their own facing. `--facing-entity` faces the feet of a local entity. `.other` is required only when the targets include someone other than yourself.
 
 Messages and item text use MiniMessage. Use `<papi:placeholder>` or `<papi:placeholder:default>` for PlaceholderAPI. `item-name` and `custom-name` accept JSON with `--json`.
 

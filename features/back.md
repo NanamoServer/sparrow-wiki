@@ -24,7 +24,7 @@ Module `back` · Configuration `features/back.yaml`
 
 `--unsafe` allows the original coordinates when no safe location is found; `--silent` hides command feedback.
 
-`back.teleport-causes` records `COMMAND` and `PLUGIN` by default. `back.join-grace-seconds` ignores ordinary teleports during the first 3 seconds after joining. `deathback.record-death` controls recording of new death locations.
+`back.teleport-causes` records `COMMAND` and `PLUGIN` by default. Cross-server arrivals are checked against the cause the teleport was started with. `back.join-grace-seconds` ignores ordinary teleports during the first 3 seconds after joining. `deathback.record-death` controls recording of new death locations.
 
 Configure their cooldowns and warmups separately under `back.teleport-options` and `deathback.teleport-options`; see [Teleport options](https://nanamoserver.github.io/sparrow-wiki/teleport/overview.mdx).
 

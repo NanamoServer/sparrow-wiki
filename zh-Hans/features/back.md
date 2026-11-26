@@ -24,7 +24,7 @@
 
 `--unsafe` 允许找不到安全落点时使用原坐标；`--silent` 隐藏命令反馈。
 
-`back.teleport-causes` 默认记录 `COMMAND`、`PLUGIN`，`back.join-grace-seconds` 默认忽略进服后 3 秒内的普通传送。`deathback.record-death` 控制是否记录新的死亡位置。
+`back.teleport-causes` 默认记录 `COMMAND`、`PLUGIN`，跨服到达时按发起传送时设置的原因判断；`back.join-grace-seconds` 默认忽略进服后 3 秒内的普通传送。`deathback.record-death` 控制是否记录新的死亡位置。
 
 两种返回分别在 `back.teleport-options`、`deathback.teleport-options` 配置冷却和倒计时，详见[传送选项](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/teleport/overview.mdx)。
 

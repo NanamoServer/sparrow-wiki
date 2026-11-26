@@ -6,7 +6,7 @@ Use `Cooldown` when a player should wait before repeating an action, even after 
 
 ## Define a cooldown
 
-Add the Sparrow build used on your server as a `compileOnly` dependency and declare Sparrow as a server dependency so it loads first. Use your plugin's own namespace and give each action a separate ID. `Cooldown.of(...)` only records the ID, so you can call it in a static field initializer.
+Add the Sparrow build used on your server as a `compileOnly` dependency and declare Sparrow as a server dependency so it loads first. The entry point is `net.momirealms.sparrow.service.cooldown.Cooldown`, and IDs are `net.momirealms.sparrow.util.SparrowKey` values. Use your plugin's own namespace and give each action a separate ID. `Cooldown.of(...)` only records the ID, so you can call it in a static field initializer.
 
 ```java
 private static final Cooldown KIT_MENU = Cooldown.of(new SparrowKey("myplugin", "kit_menu"));
@@ -68,7 +68,7 @@ Both `check` and `tryStart` return a `CooldownCheck`. The outcome determines whi
 | - | - |
 | `whenReady(action)` | Continue when the player can proceed. For `check`, this means the player had no active cooldown at the time of the check. For `tryStart` with a positive duration, the cooldown has already started. |
 | `whenCooling(action)` | Show the remaining time. The `Duration` is rounded up to whole seconds, so even a fraction of a second displays as at least one second. |
-| `onError(action)` | Handle a failed check. The ready and cooling callbacks run only on a successful check. |
+| `onError(action)` | Handle a failed check, for example when Redis is unavailable. The ready and cooling callbacks run only on a successful check. Without an `onError` callback, a failed check leaves no trace. |
 | `future()` | Compose the check with other asynchronous work or get the remaining time in milliseconds. `Duration.ZERO` corresponds to `whenReady`. The future is for observing the result. Leave completion and cancellation to Sparrow. |
 
 For code that previously called `remaining(playerId)`, use `check(playerId).future()`.
@@ -82,6 +82,6 @@ Callbacks can run on the Redis thread. If the result is already ready, the callb
 | `check(playerId)` | Returns a `CooldownCheck` for the current state without changing the cooldown. |
 | `tryStart(playerId, duration)` | Checks and starts the cooldown in one operation and returns a `CooldownCheck`. With `Duration.ZERO`, the result is immediately ready without a Redis request, even if a cooldown already exists. |
 | `start(playerId, duration)` | Sets a new cooldown from the time of the write, replacing any existing one. `Duration.ZERO` leaves the current state alone. Returns a `CompletableFuture<Void>` for the write. |
-| `clear(playerId)` | Ends the current cooldown early and returns a `CompletableFuture<Void>` for the removal. It can be used to undo a `tryStart` when the action fails. If a new cooldown may have started in the meantime, coordinate the rollback in your plugin so you do not clear the newer entry. |
+| `clear(playerId)` | Ends the current cooldown early and returns a `CompletableFuture<Void>` for the removal. It does nothing if the player has no cooldown. It can be used to undo a `tryStart` when the action fails. If a new cooldown may have started in the meantime, coordinate the rollback in your plugin so you do not clear the newer entry. |
 
 Use `Duration.ZERO` to bypass starting a cooldown, or a positive duration of at least one millisecond. If you use `check` followed by `start` and a zero duration should bypass the cooldown entirely, skip `check` as well.

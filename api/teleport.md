@@ -99,6 +99,8 @@ Call `confirmation.complete(null)` to confirm, or `pending.cancel()` to cancel. 
 
 ## Extensions
 
+`cause(TeleportCause)` sets the teleport cause, `PLUGIN` by default. A move on the destination server uses it for `PlayerTeleportEvent`, and a cross-server arrival reports it through `TeleportArriveEvent#cause()`. Listeners and processors on the destination server read it with `TeleportContext#getCause()`.
+
 `context(new TeleportContext())` carries NBT parameters and belongs to the request after submission. Setting `TeleportContext.UNSAFE` to `true` lets `FindSafeLoc` fall back to its input coordinates when the search fails. RTP does not use this fallback.
 
 | Extension interface | Type registry |
@@ -112,4 +114,4 @@ Implement `type()` and `toNbt()`, then register a decoder with the corresponding
 
 Put restrictions in `SafetyRule` when a search should continue trying candidates. RTP's `testBeforeResolve` can check X/Z early and return `PASS`, `REJECT` or `DEFER`; `DEFER` calls `test` after resolving Y. A later target processor's rejection does not restart RTP, and relocated coordinates are not rechecked against earlier area restrictions.
 
-`TeleportRequestEvent` and `TeleportReadyEvent` run on the destination server before resolution and after target processing; both are cancellable. `TeleportArriveEvent` exposes departure and arrival locations after a cross-server arrival.
+`TeleportRequestEvent` and `TeleportReadyEvent` run on the destination server before resolution and after target processing; both are cancellable. `TeleportArriveEvent` exposes departure and arrival locations and the teleport cause after a cross-server arrival.

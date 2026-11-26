@@ -112,7 +112,7 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | `/suicide` | 自杀。 | `sparrow.command.suicide` |
 | `/patrol [targets]` | 轮流巡查玩家，支持跨服。 | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | 让本服玩家发言。 | `sparrow.command.force_say` |
-| `/sudo <player> <command>` | 让本服玩家执行命令。 | `sparrow.command.sudo` |
+| `/sudo <player> <command>` | 让玩家以自己的权限执行命令，支持跨服。 | `sparrow.command.sudo` |
 
 ## 传送
 
@@ -121,6 +121,8 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | `/world <world> [targets] [--location <x> <y> <z>] [--unsafe]` | 前往本服指定世界。 | `sparrow.command.world[.other]` |
 | `/top-block [targets]` | 前往当前方块列的顶部。 | `sparrow.command.top_block[.other]` |
 | `/tp-offline <player> [target] [--silent]` | 将自己或本服 target 送到玩家记录的退出位置。 | `sparrow.command.tp_offline` |
+| `/sparrow tp [targets] <destination> [-s]` | 按原版 `/tp` 的方式，将自己或本服实体传送到本服实体身边。 | `sparrow.command.tp[.other]` |
+| `/sparrow tppos <x> <y> <z> [targets] [--rotation <yaw> <pitch>] [--facing <x> <y> <z>\|--facing-entity <entity>] [-s]` | 将自己或本服实体传送到当前世界的坐标。 | `sparrow.command.tppos[.other]` |
 | `/server <server> [targets]` | 切换子服。 | `sparrow.command.server[.other]` |
 | `/spawn` | 前往配置中的出生点。 | `sparrow.command.spawn` |
 | `/back [player] [--unsafe] [--silent]` | 返回上一次传送前的位置。 | `sparrow.command.back[.other]` |
@@ -193,6 +195,7 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 - `rtp-range` 支持 `--center-x`、`--center-z`、`--min-y`、`--max-y`、`--silent`，详见[随机传送](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/rtp.mdx)。
 - `edit-home` 和 `edit-warp` 的 `rename`、`relocate` 分别需要在基础权限后追加 `.rename`、`.relocate`。编辑他人的家还需要 `.other`。
 - 参见[高亮命令参数](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/highlight.mdx)和[高亮 API](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/api/highlight.mdx)。
+- `tp` 和 `tppos` 的坐标和 `--rotation` 支持 `~`、`^`，以命令源为基准计算，`execute positioned/at/in` 同样生效。不写 `--rotation` 时目标保持各自的朝向。`--facing-entity` 朝向本服实体的脚部。只有目标中包含自己以外的实体时才需要 `.other`。
 
 消息与物品文本使用 MiniMessage。PlaceholderAPI 用 `<papi:占位符>` 或 `<papi:占位符:默认值>`；`item-name` 和 `custom-name` 可用 `--json` 输入 JSON。
 
@@ -858,7 +861,7 @@ reason-presets:
 
 `--unsafe` 允许找不到安全落点时使用原坐标；`--silent` 隐藏命令反馈。
 
-`back.teleport-causes` 默认记录 `COMMAND`、`PLUGIN`，`back.join-grace-seconds` 默认忽略进服后 3 秒内的普通传送。`deathback.record-death` 控制是否记录新的死亡位置。
+`back.teleport-causes` 默认记录 `COMMAND`、`PLUGIN`，跨服到达时按发起传送时设置的原因判断；`back.join-grace-seconds` 默认忽略进服后 3 秒内的普通传送。`deathback.record-death` 控制是否记录新的死亡位置。
 
 两种返回分别在 `back.teleport-options`、`deathback.teleport-options` 配置冷却和倒计时，详见[传送选项](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/teleport/overview.mdx)。
 
@@ -1492,6 +1495,8 @@ TeleportSubmission pending = Teleport.builder()
 
 ## 扩展
 
+`cause(TeleportCause)` 设置传送原因，默认为 `PLUGIN`。玩家在目标服上直接移动时，它就是 `PlayerTeleportEvent` 的原因；跨服到达时由 `TeleportArriveEvent#cause()` 给出。目标服的事件监听和处理器可以用 `TeleportContext#getCause()` 读取。
+
 `context(new TeleportContext())` 可携带 NBT 参数，提交后交给本次传送使用。`TeleportContext.UNSAFE` 设为 `true` 时，`FindSafeLoc` 搜索失败会使用其输入坐标；RTP 不使用这个回退。
 
 | 扩展接口 | 类型注册表 |
@@ -1505,7 +1510,7 @@ TeleportSubmission pending = Teleport.builder()
 
 需要搜索继续尝试候选位置的限制放进 `SafetyRule`。RTP 的 `testBeforeResolve` 可提前按 X/Z 判断，返回 `PASS`、`REJECT` 或 `DEFER`；`DEFER` 在解析 Y 后调用 `test`。后置的目标处理器拒绝落点不会触发 RTP 重试，修改坐标也不会重新检查之前的区域限制。
 
-`TeleportRequestEvent`、`TeleportReadyEvent` 分别在目标服解析目的地前、处理器结束后触发，均可取消；`TeleportArriveEvent` 在跨服到达后提供出发与到达位置。
+`TeleportRequestEvent`、`TeleportReadyEvent` 分别在目标服解析目的地前、处理器结束后触发，均可取消；`TeleportArriveEvent` 在跨服到达后提供出发与到达位置以及传送原因。
 
 # Waypoint API
 
@@ -1744,7 +1749,7 @@ var firstPage = api.history(query, null, 20);
 
 ## 定义一项冷却
 
-把服务端正在使用的 Sparrow 加入插件的 `compileOnly` 依赖，并声明 Sparrow 为服务端依赖，让它先加载。用自己的插件名作命名空间，给每种操作分配独立的 ID。`Cooldown.of(...)` 只记录 ID，可以在静态字段初始化时调用。
+把服务端正在使用的 Sparrow 加入插件的 `compileOnly` 依赖，并声明 Sparrow 为服务端依赖，让它先加载。入口是 `net.momirealms.sparrow.service.cooldown.Cooldown`，ID 用 `net.momirealms.sparrow.util.SparrowKey` 表示。用自己的插件名作命名空间，给每种操作分配独立的 ID。`Cooldown.of(...)` 只记录 ID，可以在静态字段初始化时调用。
 
 ```java
 private static final Cooldown KIT_MENU = Cooldown.of(new SparrowKey("myplugin", "kit_menu"));
@@ -1806,7 +1811,7 @@ CompletableFuture<Void> teleportRequest = remainingTime
 | - | - |
 | `whenReady(action)` | 玩家可以继续操作。用 `check` 时，表示检查当时没有冷却。用 `tryStart` 并传入正时长时，表示冷却已经开始。 |
 | `whenCooling(action)` | 获取剩余时间。收到的 `Duration` 已向上取整到秒，不到一秒时也可以直接显示为一秒。 |
-| `onError(action)` | 处理检查失败。检查成功才会调用 `whenReady` 或 `whenCooling`。 |
+| `onError(action)` | 处理检查失败，例如 Redis 不可用。检查成功才会调用 `whenReady` 或 `whenCooling`。没有注册 `onError` 时，检查失败不会留下任何提示。 |
 | `future()` | 与其他异步操作组合，或读取精确到毫秒的剩余时间。`Duration.ZERO` 对应 `whenReady`。这个 Future 用于观察结果，由 Sparrow 管理完成和取消。 |
 
 旧版的 `remaining(playerId)` 可以改成 `check(playerId).future()`。
@@ -1820,7 +1825,7 @@ CompletableFuture<Void> teleportRequest = remainingTime
 | `check(playerId)` | 查询当前冷却，返回 `CooldownCheck`。查询不会改动冷却。 |
 | `tryStart(playerId, duration)` | 一次完成检查和开始，返回 `CooldownCheck`。传入 `Duration.ZERO` 会跳过 Redis，即使已有冷却也直接得到可以继续的结果。 |
 | `start(playerId, duration)` | 从写入时起重新计时，覆盖已有冷却。传入 `Duration.ZERO` 时，已有冷却照旧。返回 `CompletableFuture<Void>`，用于等待写入。 |
-| `clear(playerId)` | 提前结束当前冷却，返回 `CompletableFuture<Void>`，用于等待删除。`tryStart` 后操作失败时可以用它撤销冷却。如果这期间可能已开启下一次冷却，需要在插件里协调撤销时机，避免清掉新记录。 |
+| `clear(playerId)` | 提前结束当前冷却，返回 `CompletableFuture<Void>`，用于等待删除。玩家没有冷却时什么都不做。`tryStart` 后操作失败时可以用它撤销冷却。如果这期间可能已开启下一次冷却，需要在插件里协调撤销时机，避免清掉新记录。 |
 
 时长可传 `Duration.ZERO`，或至少一毫秒的正时长。如果使用 `check` 加 `start`，并且零时长表示完全跳过冷却，也要跳过 `check`。
 
@@ -1839,7 +1844,7 @@ CompletableFuture<Void> teleportRequest = remainingTime
 | `Countdown.syncBuilder()` | 按服务器 tick 计时，任务在玩家所属线程执行。服务器卡顿时，等待时间会变长。 | `interval(int ticks)`，默认 1 tick。`onTick` 在开始和结束之间按间隔调用。 |
 | `Countdown.asyncBuilder()` | 按实际经过的时间计时，任务在异步线程执行。可以直接读取数据和更新显示，修改玩家或世界时要把具体操作调度到对应线程。 | `interval(long millis)`，默认 50 毫秒。`onSecond` 在开始时和显示的秒数变化时调用，间隔过长时可能跳过几秒。 |
 
-调用 `start(player)` 前，先用 `duration(Duration)` 设置非负时长。每场倒计时用新的构建器，带状态的任务也要重新创建。`start` 接受 Bukkit `Player` 或 `BukkitSparrowPlayer`，可从任意线程调用。同步构建器按每 tick 50 毫秒换算时长，向上取整。传入 `Duration.ZERO` 时，倒计时一开始就走完，开始和结束回调仍会执行。间隔决定任务多久更新一次，总时长决定倒计时何时走完。
+调用 `start(player)` 前，先用 `duration(Duration)` 设置非负时长。每场倒计时用新的构建器，带状态的任务也要重新创建。没有设置时长或重复使用构建器时，`start` 抛出 `IllegalStateException`。负的时长和小于 1 的间隔会在设置时抛出 `IllegalArgumentException`。`start` 接受 Bukkit `Player` 或 `BukkitSparrowPlayer`，可从任意线程调用。同步构建器按每 tick 50 毫秒换算时长，向上取整。传入 `Duration.ZERO` 时，倒计时一开始就走完，开始和结束回调仍会执行。间隔决定任务多久更新一次，总时长决定倒计时何时走完。
 
 ## 等待指定 tick 后执行操作
 
@@ -1890,12 +1895,14 @@ TeleportSubmission pending = Teleport.builder()
 | `cancelOnMove(distance)` | 每个间隔检查一次。离开起点超过 `distance` 格或切换世界时，以 `MOVED` 打断。 |
 | `cancelOnDamage()` | 玩家受伤时以 `DAMAGED` 打断。被取消的伤害事件不计入。 |
 
+倒计时结束时，动作栏、副标题和 Boss 栏的显示会被清掉，已经发到聊天栏的消息会保留。
+
 显示任务可以接收一个函数，根据会话生成 Adventure `Component`，也可以接收 `TranslatableComponent`，由任务把剩余秒数填入第一个参数。`remainingSeconds()` 向上取整，`progress()` 返回 0 到 1 之间的剩余比例。需要按 tick 或毫秒读取时，用 `remainingTicks()` 或 `remainingMillis()`。
 
 自定义任务可以实现 `CountdownTask<CountdownSession>`，覆写需要的 `onStart`、`onTick` 或 `onEnd`，再用 `task(...)` 加到构建器上。任务按添加顺序执行。收到过 `onStart` 的任务才会收到 `onEnd`，自然走完时结束原因为 `null`。要用某种会话特有的方法，可以实现 `CountdownTask<SyncCountdownSession>` 或 `CountdownTask<AsyncCountdownSession>`。玩家离线或服务停止时，清理回调可能在结束会话的线程上执行。
 
 ## 获取结果或打断倒计时
 
-保留 `start` 返回的会话。可以用 `session.cancel(Countdown.CANCELLED)` 主动打断，也可以传入自己命名空间下的 `SparrowKey` 标记原因。这次调用成功结束倒计时就返回 `true`。时间走完时，结果 Future 正常完成。通过 `cancel(reason)` 打断时，它以 `CountdownCancelledException` 异常完成，可以从异常的 `reason()` 取出原因。直接调用 `session.result().cancel(false)` 也会打断倒计时，清理回调收到 `Countdown.CANCELLED`。
+保留 `start` 返回的会话。可以用 `session.cancel(Countdown.CANCELLED)` 主动打断，也可以传入自己命名空间下的 `SparrowKey` 标记原因。这次调用成功结束倒计时就返回 `true`。时间走完时，结果 Future 正常完成。通过 `cancel(reason)` 打断时，它以 `CountdownCancelledException` 异常完成，可以从异常的 `reason()` 取出原因，也可以用 `isMoved()`、`isDamaged()`、`isReplaced()`、`isQuit()`、`isCancelled()` 直接判断内置原因。直接调用 `session.result().cancel(false)` 也会打断倒计时，清理回调收到 `Countdown.CANCELLED`。
 
 用 `onFinish` 处理自然结束，用 `onCancel` 读取打断原因。倒计时还没开始就被打断时，`onCancel` 可能不会执行。调用 `start` 时如果玩家已经不在本服，返回的会话已因 `Countdown.QUIT` 结束，任务都不会执行。结果 Future 可能先于清理完成，它的回调也没有玩家线程保证。
