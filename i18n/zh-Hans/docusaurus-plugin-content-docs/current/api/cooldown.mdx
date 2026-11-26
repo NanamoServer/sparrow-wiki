@@ -6,7 +6,7 @@ title: ⏳ 冷却 API
 
 ## 定义一项冷却
 
-把服务端正在使用的 Sparrow 加入插件的 `compileOnly` 依赖，并声明 Sparrow 为服务端依赖，让它先加载。用自己的插件名作命名空间，给每种操作分配独立的 ID。`Cooldown.of(...)` 只记录 ID，可以在静态字段初始化时调用。
+把服务端正在使用的 Sparrow 加入插件的 `compileOnly` 依赖，并声明 Sparrow 为服务端依赖，让它先加载。入口是 `net.momirealms.sparrow.service.cooldown.Cooldown`，ID 用 `net.momirealms.sparrow.util.SparrowKey` 表示。用自己的插件名作命名空间，给每种操作分配独立的 ID。`Cooldown.of(...)` 只记录 ID，可以在静态字段初始化时调用。
 
 ```java
 private static final Cooldown KIT_MENU = Cooldown.of(new SparrowKey("myplugin", "kit_menu"));
@@ -68,7 +68,7 @@ CompletableFuture<Void> teleportRequest = remainingTime
 | --- | --- |
 | `whenReady(action)` | 玩家可以继续操作。用 `check` 时，表示检查当时没有冷却。用 `tryStart` 并传入正时长时，表示冷却已经开始。 |
 | `whenCooling(action)` | 获取剩余时间。收到的 `Duration` 已向上取整到秒，不到一秒时也可以直接显示为一秒。 |
-| `onError(action)` | 处理检查失败。检查成功才会调用 `whenReady` 或 `whenCooling`。 |
+| `onError(action)` | 处理检查失败，例如 Redis 不可用。检查成功才会调用 `whenReady` 或 `whenCooling`。没有注册 `onError` 时，检查失败不会留下任何提示。 |
 | `future()` | 与其他异步操作组合，或读取精确到毫秒的剩余时间。`Duration.ZERO` 对应 `whenReady`。这个 Future 用于观察结果，由 Sparrow 管理完成和取消。 |
 
 旧版的 `remaining(playerId)` 可以改成 `check(playerId).future()`。
@@ -82,6 +82,6 @@ CompletableFuture<Void> teleportRequest = remainingTime
 | `check(playerId)` | 查询当前冷却，返回 `CooldownCheck`。查询不会改动冷却。 |
 | `tryStart(playerId, duration)` | 一次完成检查和开始，返回 `CooldownCheck`。传入 `Duration.ZERO` 会跳过 Redis，即使已有冷却也直接得到可以继续的结果。 |
 | `start(playerId, duration)` | 从写入时起重新计时，覆盖已有冷却。传入 `Duration.ZERO` 时，已有冷却照旧。返回 `CompletableFuture<Void>`，用于等待写入。 |
-| `clear(playerId)` | 提前结束当前冷却，返回 `CompletableFuture<Void>`，用于等待删除。`tryStart` 后操作失败时可以用它撤销冷却。如果这期间可能已开启下一次冷却，需要在插件里协调撤销时机，避免清掉新记录。 |
+| `clear(playerId)` | 提前结束当前冷却，返回 `CompletableFuture<Void>`，用于等待删除。玩家没有冷却时什么都不做。`tryStart` 后操作失败时可以用它撤销冷却。如果这期间可能已开启下一次冷却，需要在插件里协调撤销时机，避免清掉新记录。 |
 
 时长可传 `Duration.ZERO`，或至少一毫秒的正时长。如果使用 `check` 加 `start`，并且零时长表示完全跳过冷却，也要跳过 `check`。

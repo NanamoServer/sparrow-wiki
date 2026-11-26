@@ -99,6 +99,8 @@ TeleportSubmission pending = Teleport.builder()
 
 ## 扩展
 
+`cause(TeleportCause)` 设置传送原因，默认为 `PLUGIN`。玩家在目标服上直接移动时，它就是 `PlayerTeleportEvent` 的原因；跨服到达时由 `TeleportArriveEvent#cause()` 给出。目标服的事件监听和处理器可以用 `TeleportContext#getCause()` 读取。
+
 `context(new TeleportContext())` 可携带 NBT 参数，提交后交给本次传送使用。`TeleportContext.UNSAFE` 设为 `true` 时，`FindSafeLoc` 搜索失败会使用其输入坐标；RTP 不使用这个回退。
 
 | 扩展接口 | 类型注册表 |
@@ -112,4 +114,4 @@ TeleportSubmission pending = Teleport.builder()
 
 需要搜索继续尝试候选位置的限制放进 `SafetyRule`。RTP 的 `testBeforeResolve` 可提前按 X/Z 判断，返回 `PASS`、`REJECT` 或 `DEFER`；`DEFER` 在解析 Y 后调用 `test`。后置的目标处理器拒绝落点不会触发 RTP 重试，修改坐标也不会重新检查之前的区域限制。
 
-`TeleportRequestEvent`、`TeleportReadyEvent` 分别在目标服解析目的地前、处理器结束后触发，均可取消；`TeleportArriveEvent` 在跨服到达后提供出发与到达位置。
+`TeleportRequestEvent`、`TeleportReadyEvent` 分别在目标服解析目的地前、处理器结束后触发，均可取消；`TeleportArriveEvent` 在跨服到达后提供出发与到达位置以及传送原因。
