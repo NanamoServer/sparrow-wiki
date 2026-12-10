@@ -14,6 +14,7 @@ const sidebars: SidebarsConfig = {
         'features/patrol',
         'features/head',
         'features/maintenance',
+        'features/afk',
         'features/online-time',
         'features/player-limit',
         'features/death-messages',
