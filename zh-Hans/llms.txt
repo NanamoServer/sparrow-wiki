@@ -16,6 +16,7 @@ English：[llms.txt](https://nanamoserver.github.io/sparrow-wiki/llms.txt)
 - [玩家巡查](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/patrol.md): 模块 patrol · 配置 features/patrol.yml
 - [玩家头颅](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/head.md): 模块 head · 配置 features/head.yml
 - [维护模式](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/maintenance.md): 模块 maintenance · 配置 features/maintenance.yml
+- [挂机检测](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/afk.md): 模块 afk · 配置 features/afk.yml
 - [在线时间统计](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/online-time.md): 模块 online_time · 配置文件 features/online_time.yml
 - [人数上限](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/player-limit.md): 模块 player_limit · 配置 features/player_limit.yml
 - [死亡消息](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/death-messages.md): 模块 death_messages · 配置 features/death_messages.yml
@@ -26,7 +27,7 @@ English：[llms.txt](https://nanamoserver.github.io/sparrow-wiki/llms.txt)
 - [出生点](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/spawn.md): 模块 spawn · 配置 features/spawn.yml
 - [传送点](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/warp.md): 模块 warp · 配置 features/warp.yml
 - [家](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/home.md): 模块 home · 配置 features/home.yml
-- [多货币经济](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy.md): 在 modules.yml 设置 economy: true 后重启。默认金币使用 /money 或 /coins，点券使用 /points。每种货币独立记账，新玩家余额为零。
+- [多货币经济](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy.md): 在 modules.yml 设置 economy: true 后重启。默认金币使用 /money，点券使用 /points。每种货币独立记账，新玩家余额为零。
 - [传送请求](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/tpa.md): 模块 tpa · 配置 features/tpa.yml
 
 ## 传送配置

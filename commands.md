@@ -10,7 +10,7 @@ Default multiword commands use hyphens, as in `/set-home`. Its permission is `sp
 
 ## Multi-currency economy
 
-Examples use the coin alias `/money`. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
+Examples use `/money`, the command for the `money` currency. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
 
 | Command | Purpose | Permission |
 | - | - | - |
@@ -70,7 +70,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | Command | Purpose | Default permission |
 | - | - | - |
 | `/give <player> <item> [count]` | Give vanilla or CraftEngine items, including across servers. | `sparrow.command.give` |
-| `/heal [player [--value <amount>]]` | Restore health; hunger and effects are unchanged. | `sparrow.command.heal[.other]` |
+| `/heal [player [--value <amount>]]` | Restore health and fill hunger and saturation; effects are unchanged. | `sparrow.command.heal[.other]` |
 | `/feed [player [--value <amount>]]` | Restore food level. | `sparrow.command.feed[.other]` |
 | `/air <player> [--value <amount>]` | Set remaining air; omit the value to refill it. | `sparrow.command.air` |
 | `/fly [player [enabled]]` | Toggle flight or set it for a named player. | `sparrow.command.fly[.other]` |
@@ -83,6 +83,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/knockback <x> <y> <z> [player]` | Apply knockback. | `sparrow.command.knockback[.other]` |
 | `/hat [player]` | Wear one main-hand item as a hat. | `sparrow.command.hat[.other]` |
 | `/respawn [player]` | Respawn a dead player. | `sparrow.command.respawn[.other]` |
+| `/afk [player <on\|off> [-s]]` | Toggle your own [AFK](https://nanamoserver.github.io/sparrow-wiki/features/afk.mdx) status, or set it for a local player. | `sparrow.command.afk[.other]` |
 | `/suicide` | Kill yourself. | `sparrow.command.suicide` |
 | `/patrol [targets]` | Cycle through players for patrol, including across servers. | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | Make a local player send a chat message. | `sparrow.command.force_say` |
@@ -182,6 +183,7 @@ In `/item-lore editor`, each line is one lore entry. Clear the editor and save t
 | Permission | Purpose |
 | - | - |
 | `sparrow.bypass.maintenance` | Allow entry during maintenance. |
+| `sparrow.bypass.afk` | Never marked AFK automatically or kicked for idling. |
 | Configured [elevator](https://nanamoserver.github.io/sparrow-wiki/features/elevator.mdx) `use_permission` | Grant this node to ride that block type. Empty by default, allowing everyone. |
 | `sparrow.bypass.player_limit` | Allow entry when full. |
 | `sparrow.bypass.patrol` | Exclude from patrol. |

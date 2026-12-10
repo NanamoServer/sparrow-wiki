@@ -16,6 +16,7 @@ Every link below points to the Markdown version of that page. All pages combined
 - [Patrol](https://nanamoserver.github.io/sparrow-wiki/features/patrol.md): Module patrol · Configuration features/patrol.yml
 - [Heads](https://nanamoserver.github.io/sparrow-wiki/features/head.md): Module head · Configuration features/head.yml
 - [Maintenance](https://nanamoserver.github.io/sparrow-wiki/features/maintenance.md): Module maintenance · Configuration features/maintenance.yml
+- [AFK](https://nanamoserver.github.io/sparrow-wiki/features/afk.md): Module afk · Configuration features/afk.yml
 - [Online time](https://nanamoserver.github.io/sparrow-wiki/features/online-time.md): Module online_time · Configuration features/online_time.yml
 - [Player limit](https://nanamoserver.github.io/sparrow-wiki/features/player-limit.md): Module player_limit · Configuration features/player_limit.yml
 - [Death messages](https://nanamoserver.github.io/sparrow-wiki/features/death-messages.md): Module death_messages · Configuration features/death_messages.yml
@@ -26,7 +27,7 @@ Every link below points to the Markdown version of that page. All pages combined
 - [Spawn](https://nanamoserver.github.io/sparrow-wiki/features/spawn.md): Module spawn · Configuration features/spawn.yml
 - [Warps](https://nanamoserver.github.io/sparrow-wiki/features/warp.md): Module warp · Configuration features/warp.yml
 - [Homes](https://nanamoserver.github.io/sparrow-wiki/features/home.md): Module home · Configuration features/home.yml
-- [Multi-currency economy](https://nanamoserver.github.io/sparrow-wiki/features/economy.md): Set economy: true in modules.yml and restart. Use /money or /coins for coins and /points for points. Each wallet starts at zero for each currency.
+- [Multi-currency economy](https://nanamoserver.github.io/sparrow-wiki/features/economy.md): Set economy: true in modules.yml and restart. Use /money for money and /points for points. Each wallet starts at zero for each currency.
 - [Teleport requests](https://nanamoserver.github.io/sparrow-wiki/features/tpa.md): Module tpa · Configuration features/tpa.yml
 
 ## Teleport configuration

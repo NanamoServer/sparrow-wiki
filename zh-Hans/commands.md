@@ -70,7 +70,7 @@
 | 命令 | 用途 | 默认权限 |
 | - | - | - |
 | `/give <player> <item> [count]` | 发放原版或 CraftEngine 物品，支持跨服。 | `sparrow.command.give` |
-| `/heal [player [--value <amount>]]` | 恢复生命值，不补饥饿值或清除效果。 | `sparrow.command.heal[.other]` |
+| `/heal [player [--value <amount>]]` | 恢复生命值，并补满饥饿值和饱和度；不清除效果。 | `sparrow.command.heal[.other]` |
 | `/feed [player [--value <amount>]]` | 恢复饥饿值。 | `sparrow.command.feed[.other]` |
 | `/air <player> [--value <amount>]` | 设置剩余氧气；省略数值时补满。 | `sparrow.command.air` |
 | `/fly [player [enabled]]` | 切换飞行，或为指定玩家设置开关。 | `sparrow.command.fly[.other]` |
@@ -83,6 +83,7 @@
 | `/knockback <x> <y> <z> [player]` | 设置击退方向和速度。 | `sparrow.command.knockback[.other]` |
 | `/hat [player]` | 将一件主手物品戴在头上。 | `sparrow.command.hat[.other]` |
 | `/respawn [player]` | 让已死亡的玩家重生。 | `sparrow.command.respawn[.other]` |
+| `/afk [player <on\|off> [-s]]` | 切换自己的 [AFK](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/afk.mdx) 状态，或设置本服玩家的状态。 | `sparrow.command.afk[.other]` |
 | `/suicide` | 自杀。 | `sparrow.command.suicide` |
 | `/patrol [targets]` | 轮流巡查玩家，支持跨服。 | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | 让本服玩家发言。 | `sparrow.command.force_say` |
@@ -182,6 +183,7 @@
 | 权限 | 用途 |
 | - | - |
 | `sparrow.bypass.maintenance` | 维护期间允许进入。 |
+| `sparrow.bypass.afk` | 不会被自动标记为 AFK，也不会因空闲被踢出。 |
 | 每种[电梯](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/elevator.mdx)的 `use_permission` | 将配置的权限节点授予可以乘坐这类电梯的玩家。默认留空，所有人均可使用。 |
 | `sparrow.bypass.player_limit` | 满员时允许进入。 |
 | `sparrow.bypass.patrol` | 不被巡查选中。 |

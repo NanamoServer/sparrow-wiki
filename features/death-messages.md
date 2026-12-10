@@ -161,7 +161,8 @@ Use these arguments in rule messages, fallback text and the outer format:
 | `<arg:death_reason>` | The special reason link for a bed or respawn-anchor explosion. |
 | `<arg:original>` | The complete vanilla death message, with its original names and hover details. |
 | `<arg:server>` | The ID of the server where the death occurred. |
-| `<arg:world>` | The name of the world where the death occurred. |
+| `<arg:world>` | The [alias](https://nanamoserver.github.io/sparrow-wiki/intro.mdx#world-and-region-aliases) of the world where the death occurred. |
+| `<arg:region>` | The [alias](https://nanamoserver.github.io/sparrow-wiki/intro.mdx#world-and-region-aliases) of the region containing the death location; empty outside any region. |
 | `<arg:x>`, `<arg:y>`, `<arg:z>` | Death location as block coordinates. |
 | `<arg:message_key>` | The vanilla key selected for this death. |
 

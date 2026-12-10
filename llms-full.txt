@@ -15,12 +15,39 @@ Use [Commands and permissions](https://nanamoserver.github.io/sparrow-wiki/comma
 | File | Contents |
 | - | - |
 | `config.yml` | Database, Redis and other base settings. |
-| `server.yml` | This server's ID and tags. |
+| `server.yml` | This server's ID, tags, and world and region aliases. |
 | `commands.yml` | Command entry points, switches and permissions; restart after editing. |
 | `modules.yml` | Feature module switches. |
 | `features/` | Separate configuration files for each module. |
 
 Use `/spr feature-list` in game to open the module list. Select a module to check its state and hot toggle support. Its detail dialog offers a toggle when permitted. `/spr feature-enable <module>` and `/spr feature-disable <module>` change the current state without saving it. Edit `modules.yml` to keep your choice after a reload or restart. Run `/spr reload` after editing settings; its feedback identifies changes that need a restart.
+
+## World and region aliases
+
+Set the names players see for this server's worlds and for areas within them in `server.yml`:
+
+```yaml
+world-aliases:
+  world: Ancient Lands
+region-aliases:
+  - world: world
+    name: Capital
+    area:
+      from: [-200, -200]
+      to: [200, 200]
+  - world: world
+    name: Dungeon
+    area:
+      from: [100, -64, 100]
+      to: [300, 0, 300]
+```
+
+Homes, warps, player information and teleport feedback show the world alias wherever a world appears; worlds without an alias show as "Unknown world". Region aliases are available to death messages as `<arg:region>`.
+
+- `from` and `to` are two opposite corners of the region, in either order. Blocks on the boundary belong to the region.
+- Write both corners as `[x, z]` to cover the full height, or both as `[x, y, z]` to include only that height range. The coordinate order matches the F3 screen.
+- When regions overlap, the one listed first wins. For example, list a district before the city that contains it.
+- Run `/spr reload` after editing; other backends show the new aliases as well.
 
 Cross-server features require shared database and Redis connections, plus the Sparrow companion plugin on the proxy. PlaceholderAPI is optional for text placeholders; LuckPerms provides permission lookups. Cross-server respawn needs a plugin that syncs the death state between servers, such as SparrowSync.
 
@@ -36,7 +63,7 @@ Default multiword commands use hyphens, as in `/set-home`. Its permission is `sp
 
 ## Multi-currency economy
 
-Examples use the coin alias `/money`. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
+Examples use `/money`, the command for the `money` currency. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
 
 | Command | Purpose | Permission |
 | - | - | - |
@@ -96,7 +123,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | Command | Purpose | Default permission |
 | - | - | - |
 | `/give <player> <item> [count]` | Give vanilla or CraftEngine items, including across servers. | `sparrow.command.give` |
-| `/heal [player [--value <amount>]]` | Restore health; hunger and effects are unchanged. | `sparrow.command.heal[.other]` |
+| `/heal [player [--value <amount>]]` | Restore health and fill hunger and saturation; effects are unchanged. | `sparrow.command.heal[.other]` |
 | `/feed [player [--value <amount>]]` | Restore food level. | `sparrow.command.feed[.other]` |
 | `/air <player> [--value <amount>]` | Set remaining air; omit the value to refill it. | `sparrow.command.air` |
 | `/fly [player [enabled]]` | Toggle flight or set it for a named player. | `sparrow.command.fly[.other]` |
@@ -109,6 +136,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/knockback <x> <y> <z> [player]` | Apply knockback. | `sparrow.command.knockback[.other]` |
 | `/hat [player]` | Wear one main-hand item as a hat. | `sparrow.command.hat[.other]` |
 | `/respawn [player]` | Respawn a dead player. | `sparrow.command.respawn[.other]` |
+| `/afk [player <on\|off> [-s]]` | Toggle your own [AFK](https://nanamoserver.github.io/sparrow-wiki/features/afk.mdx) status, or set it for a local player. | `sparrow.command.afk[.other]` |
 | `/suicide` | Kill yourself. | `sparrow.command.suicide` |
 | `/patrol [targets]` | Cycle through players for patrol, including across servers. | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | Make a local player send a chat message. | `sparrow.command.force_say` |
@@ -208,6 +236,7 @@ In `/item-lore editor`, each line is one lore entry. Clear the editor and save t
 | Permission | Purpose |
 | - | - |
 | `sparrow.bypass.maintenance` | Allow entry during maintenance. |
+| `sparrow.bypass.afk` | Never marked AFK automatically or kicked for idling. |
 | Configured [elevator](https://nanamoserver.github.io/sparrow-wiki/features/elevator.mdx) `use_permission` | Grant this node to ride that block type. Empty by default, allowing everyone. |
 | `sparrow.bypass.player_limit` | Allow entry when full. |
 | `sparrow.bypass.patrol` | Exclude from patrol. |
@@ -394,6 +423,104 @@ With no arguments, toggle maintenance on this server; use `true` or `false` to s
 # Show the maintenance bar to online players
 boss-bar:
   enabled: true
+```
+
+# AFK
+
+Source: <https://nanamoserver.github.io/sparrow-wiki/features/afk>
+
+Module `afk` · Configuration `features/afk.yml`
+
+Mark idle players as AFK, and optionally kick them or send them to another server after a long idle period. Other servers in the network can see who is AFK through placeholders.
+
+The module is off by default. Set `afk: true` in `modules.yml` to turn it on.
+
+## Command and permission reference
+
+| Command | Purpose | Default permission |
+| - | - | - |
+| `/afk` | Toggle your own AFK status. | `sparrow.command.afk` |
+| `/afk <player> <on\|off> [-s]` | Set the AFK status of a player on this server. | `sparrow.command.afk.other` |
+
+### Additional permissions
+
+| Permission | Purpose |
+| - | - |
+| `sparrow.bypass.afk` | Never marked AFK automatically and never kicked for idling. `/afk` still works. |
+
+Without a permission plugin setting, OPs have `sparrow.bypass.afk`. To include an OP in idle checks, set the permission to `false` for them.
+
+## Usage
+
+```text
+/afk
+/afk Steve on
+/afk Steve off -s
+```
+
+`/afk` only toggles your own status. To change someone else's status, name the player and choose `on` or `off`. `-s` changes the status quietly: the player gets no message, and the enter or leave commands are not run.
+
+### What counts as activity
+
+A player who has done nothing for `idle-time` seconds is marked AFK. Any of the following brings them back right away and restarts the idle timer:
+
+- Pressing or releasing a movement key, jump, sneak or sprint
+- Turning the camera
+- Chatting or running a command
+- Breaking, placing, attacking, using an item or interacting with a block or entity
+- Changing the held item, clicking in an inventory, crafting, trading, renaming or editing signs and books
+- Clicking a dialog button or the respawn button
+
+Movement the player did not make does not count. Being pushed by water, bubble columns, pistons or other players, taking knockback, falling, riding a minecart or being teleported by the server all leave the player AFK. Holding a key down counts once, when it is pressed. `/afk` itself does not count, so a player can use it to leave AFK.
+
+AFK status is tracked per server and is not saved. A player who joins or switches servers starts with a fresh idle timer.
+
+### Idle kick
+
+`kick.time` is the total idle time, counted from the player's last activity, before the timeout. When it is reached, the `timeout` commands run first. The player is then kicked, or sent to the server in `kick.server` if one is set. If the transfer fails, the player is kicked instead. Players with `sparrow.bypass.afk` are never kicked.
+
+### Commands
+
+`commands.enter`, `commands.leave` and `commands.timeout` run as the console when a player goes AFK, comes back and times out. A leading `/` is optional. They accept:
+
+| Tag | Value |
+| - | - |
+| `<arg:player>` | Player name |
+| `<arg:uuid>` | Player UUID |
+| `<arg:time>` | In `leave`, how long the player was AFK; in `timeout`, how long they were idle. Not available in `enter`. |
+| `<papi:...>` | A PlaceholderAPI placeholder for this player |
+
+Other MiniMessage tags are kept as written, so commands such as `/broadcast` can still read their own formatting. The enter and leave commands are skipped for vanished players and when `-s` is used. The timeout commands always run. A player who leaves the server while AFK does not trigger the leave commands.
+
+## PlaceholderAPI
+
+These placeholders read the network-wide AFK status, so they also work for a player on another server.
+
+| Placeholder | Result |
+| - | - |
+| `%sparrowafk_status%` | `true` if the player is AFK, otherwise `false` |
+| `%sparrowafk_time%` | How long the player has been AFK; empty when not AFK |
+
+## Configuration example
+
+```yaml
+# Mark players AFK after 5 minutes; -1 leaves only /afk
+idle-time: 300
+# Tell the player when they go AFK and come back
+notify-self: true
+
+kick:
+  # Total idle seconds before the timeout; -1 turns it off
+  time: 1800
+  # Send the player to the lobby instead of kicking them
+  server: 'lobby'
+
+commands:
+  enter:
+  - 'broadcast <gray><arg:player> is now AFK --local'
+  leave:
+  - 'broadcast <gray><arg:player> is back after <arg:time> --local'
+  timeout: []
 ```
 
 # Online time
@@ -676,7 +803,8 @@ Use these arguments in rule messages, fallback text and the outer format:
 | `<arg:death_reason>` | The special reason link for a bed or respawn-anchor explosion. |
 | `<arg:original>` | The complete vanilla death message, with its original names and hover details. |
 | `<arg:server>` | The ID of the server where the death occurred. |
-| `<arg:world>` | The name of the world where the death occurred. |
+| `<arg:world>` | The [alias](https://nanamoserver.github.io/sparrow-wiki/intro.mdx#world-and-region-aliases) of the world where the death occurred. |
+| `<arg:region>` | The [alias](https://nanamoserver.github.io/sparrow-wiki/intro.mdx#world-and-region-aliases) of the region containing the death location; empty outside any region. |
 | `<arg:x>`, `<arg:y>`, `<arg:z>` | Death location as block coordinates. |
 | `<arg:message_key>` | The vanilla key selected for this death. |
 
@@ -904,8 +1032,10 @@ regions:
     permission: sparrow.rtp.wild  # Permission required for this example region
     area:
       world:
-        - x: [-5000, 5000]
-          z: [-5000, 5000]
+        - from: [-5000, -5000]
+          to: [5000, 5000]
+        - from: [6000, 60, -500]  # Land only where the feet are in a block from Y 60 to 120
+          to: [7000, 120, 500]
 ```
 
 ```text
@@ -913,9 +1043,11 @@ regions:
 /rtp-range Steve survival world 500 5000 --center-x 0 --center-z 0
 ```
 
-Omit `server` to use this server; omit `permission` for unrestricted region access. A region can contain multiple worlds and rectangles. Add `y: [60, 120]` to a rectangle to limit feet height.
+Omit `server` to use this server; omit `permission` for unrestricted region access. A region can contain multiple worlds, and each world can list several ranges, which may overlap.
 
-`rtp-range` uses a square ring, or a full square when the minimum radius is `0`. The center defaults to `(0, 0)`; provide `--min-y` and `--max-y` together. Both commands share the RTP cooldown and accept `--silent` / `-s`.
+`from` and `to` are two opposite corners of a range, in either order. Blocks on the boundary belong to the range. Write both corners as `[x, z]` to use the full world height. Write both as `[x, y, z]` to require the block containing the player's feet to have a Y between them: with `60` to `120`, standing on a slab at Y 120 is allowed, but standing on top of a full block at Y 120 is not.
+
+`rtp-range` uses a square ring, or a full square when the minimum radius is `0`. The center defaults to `(0, 0)`. `--min-y` and `--max-y` take whole numbers, limit the feet block in the same way, and must be provided together. Both commands share the RTP cooldown and accept `--silent` / `-s`.
 
 See [Teleport options](https://nanamoserver.github.io/sparrow-wiki/teleport/overview.mdx) for cooldowns and warmups, and [Landing rules](https://nanamoserver.github.io/sparrow-wiki/teleport/processors.mdx) for destination selection.
 
@@ -1165,11 +1297,11 @@ max-homes: 3
 
 Source: <https://nanamoserver.github.io/sparrow-wiki/features/economy>
 
-Set `economy: true` in `modules.yml` and restart. Use `/money` or `/coins` for coins and `/points` for points. Each wallet starts at zero for each currency.
+Set `economy: true` in `modules.yml` and restart. Use `/money` for money and `/points` for points. Each wallet starts at zero for each currency.
 
 ## Command and permission reference
 
-Examples use the coin alias `/money`. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
+Examples use `/money`, the command for the `money` currency. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
 
 | Command | Purpose | Permission |
 | - | - | - |
@@ -1195,24 +1327,24 @@ Examples use the coin alias `/money`. The same branches are available under `/ec
     - `economy`
       - `economy.yml` — Set history page size, retention and the Vault currency.
       - `currencies`
-        - `coin.yml` — Display format, command aliases and transfer rules for coins.
-        - `points.yml` — Points display as whole numbers and disable player transfers by default.
+        - `money.yml` — Display format, command aliases and transfer rules for money.
+        - `point.yml` — Points display as whole numbers and disable player transfers by default.
 
 ### economy.yml
 
 ```yaml
 vault:
   enabled: true  # Enable the integration when Vault is installed.
-  currency: "coin"  # Use the currency file name without .yml.
+  currency: "money"  # Use the currency file name without .yml.
 
 history:
   retention-days: 90  # Days from the transaction date; 0 keeps records indefinitely.
   page-size: 15  # History rows per page; minimum 1.
 ```
 
-With Vault installed, shops and other Vault integrations charge and credit the currency selected by `vault.currency`. Enter its file ID, such as `coin`. History retention is measured from the transaction date. Set `history.retention-days` to `0` to keep records indefinitely. `history.page-size` sets the number of rows per history page and must be at least 1.
+With Vault installed, shops and other Vault integrations charge and credit the currency selected by `vault.currency`. Enter its file ID, such as `money`. History retention is measured from the transaction date. Set `history.retention-days` to `0` to keep records indefinitely. `history.page-size` sets the number of rows per history page and must be at least 1.
 
-### coin.yml
+### money.yml
 
 ```yaml
 display:
@@ -1223,7 +1355,7 @@ display:
   group-thousands: true  # Group digits in formatted amounts.
 
 commands:
-  aliases: [money, coins]  # Command names without the slash.
+  aliases: [money]  # Command names without the slash.
 
 balance:
   precision: 2  # Use 0 to 2; 2 displays two decimal places.
@@ -1234,7 +1366,7 @@ transfer:
   permission: ""  # Leave empty to require no additional payment permission.
 ```
 
-### points.yml
+### point.yml
 
 ```yaml
 display:
@@ -1257,15 +1389,15 @@ transfer:
 
 ## Configure a currency
 
-Edit currency files under `plugins/Sparrow/features/economy/currencies/`. The file name is the currency ID. To rename coins for players, edit `display.name` in `coin.yml`. Set command names in `commands.aliases`. Both `display.format` and `display.short-format` accept `<amount>`, `<name>` and `<symbol>`. `balance.precision` accepts 0 through 2. At precision 2, a balance of 123.4993 displays as 123.49.
+Edit currency files under `plugins/Sparrow/features/economy/currencies/`. The file name is the currency ID. To rename money for players, edit `display.name` in `money.yml`. Set command names in `commands.aliases`. Both `display.format` and `display.short-format` accept `<amount>`, `<name>` and `<symbol>`. `balance.precision` accepts 0 through 2. At precision 2, a balance of 123.4993 displays as 123.49.
 
-`transfer.enabled` controls player transfers. Coins allow them by default and points disable them. Set `transfer.permission` to require an additional permission. With `transfer.allow-offline-recipient` off (the default), players can still pay someone online on another backend. Administrators can credit or debit offline wallets. Online targets receive a notice unless the administrator appends `--silent` or `-s`.
+`transfer.enabled` controls player transfers. Money allows them by default and points disable them. Set `transfer.permission` to require an additional permission. With `transfer.allow-offline-recipient` off (the default), players can still pay someone online on another backend. Administrators can credit or debit offline wallets. Online targets receive a notice unless the administrator appends `--silent` or `-s`.
 
 ## Rankings and transaction history
 
 `/money top` shows the top 50 positive balances across the network, including offline players. Request 1–1000 wallets, ten per page. Reopen the dialog to refresh the ranking.
 
-Use `/money history player Alex --min 10 --within 7d` to see Alex’s coin transactions of at least 10 over the past seven days. Open a transfer to see the payer and recipient. Returning restores the filtered page. In `features/economy/economy.yml`, `history.page-size` defaults to 15 and `history.retention-days` to 90.
+Use `/money history player Alex --min 10 --within 7d` to see Alex’s money transactions of at least 10 over the past seven days. Open a transfer to see the payer and recipient. Returning restores the filtered page. In `features/economy/economy.yml`, `history.page-size` defaults to 15 and `history.retention-days` to 90.
 
 ![Transaction list with credits in green and debits in red](https://nanamoserver.github.io/sparrow-wiki/img/features/currency-history.png)
 
@@ -1273,16 +1405,16 @@ Use `/economy history all` to include every player and currency. Select a row to
 
 ## PlaceholderAPI
 
-These examples use the default coin configuration and a wallet balance of `12345.6789`. Use the placeholders for a player online on the local backend. An offline player or a wallet that is not ready returns empty text.
+These examples use the default money configuration and a wallet balance of `12345.6789`. Use the placeholders for a player online on the local backend. An offline player or a wallet that is not ready returns empty text.
 
 | Placeholder | Output | Example |
 | - | - | - |
-| `%sparroweco_balance_coin%` | Plain number at the currency’s display precision, without grouping | `12345.67` |
-| `%sparroweco_integer_balance_coin%` | Rounded down to a whole number | `12345` |
-| `%sparroweco_formatted_balance_coin%` | Plain text from `display.format` | `12,345.67 金币` |
-| `%sparroweco_short_balance_coin%` | Plain text from `display.short-format`, abbreviated with K, M or B | `12.34K 金币` |
+| `%sparroweco_balance_money%` | Plain number at the currency’s display precision, without grouping | `12345.67` |
+| `%sparroweco_integer_balance_money%` | Rounded down to a whole number | `12345` |
+| `%sparroweco_formatted_balance_money%` | Plain text from `display.format` | `12,345.67 金币` |
+| `%sparroweco_short_balance_money%` | Plain text from `display.short-format`, abbreviated with K, M or B | `12.34K 金币` |
 
-Replace the final `coin` with `points` for points, for example `%sparroweco_balance_points%`. In Sparrow MiniMessage text, write `<papi:sparroweco_formatted_balance_coin>`. Use the percent-delimited form in other plugins that accept PlaceholderAPI placeholders.
+Replace the final `money` with `point` for points, for example `%sparroweco_balance_point%`. In Sparrow MiniMessage text, write `<papi:sparroweco_formatted_balance_money>`. Use the percent-delimited form in other plugins that accept PlaceholderAPI placeholders.
 
 [Commands and permissions](https://nanamoserver.github.io/sparrow-wiki/commands.mdx) · [Economy API](https://nanamoserver.github.io/sparrow-wiki/api/economy.mdx)
 
@@ -1694,23 +1826,23 @@ The examples use a quest reward and a chest shop. Add your server’s Sparrow bu
 ```java
 EconomyApi api = EconomyApi.get();
 if (api == null) return;
-EconomyCurrency coin = api.currency("coin");
-if (coin == null) return;
+EconomyCurrency money = api.currency("money");
+if (money == null) return;
 ```
 
-When the module is unavailable, `get()` returns `null`. Look up the currency by its file ID (`coin` for `coin.yml`). An unknown ID returns `null`. Pass the resulting `EconomyCurrency` to wallet operations, or use `api.currencies()` to list registered currencies.
+When the module is unavailable, `get()` returns `null`. Look up the currency by its file ID (`money` for `money.yml`). An unknown ID returns `null`. Pass the resulting `EconomyCurrency` to wallet operations, or use `api.currencies()` to list registered currencies.
 
 ## Credit, debit and transfer
 
 ```java
-var reward = api.give(playerId, coin, new BigDecimal("12.50"), "QuestPlugin");
-var debit = api.take(playerId, coin, new BigDecimal("2.00"), "QuestPlugin", "Entry fee");
+var reward = api.give(playerId, money, new BigDecimal("12.50"), "QuestPlugin");
+var debit = api.take(playerId, money, new BigDecimal("2.00"), "QuestPlugin", "Entry fee");
 ```
 
 Supply an `actor` for every write so an administrator can identify its origin in history. The `reason` is optional. Construct `BigDecimal` from a decimal string. Wallets round to four decimal places on input and round down to the currency’s precision for display.
 
 ```java
-api.transfer(buyer, seller, coin, new BigDecimal("18.75"), "ChestShop", "3 golden apples")
+api.transfer(buyer, seller, money, new BigDecimal("18.75"), "ChestShop", "3 golden apples")
     .whenComplete((result, error) -> {
         if (error != null) {
             logger.log(java.util.logging.Level.SEVERE, "Payment failed", error);
@@ -1730,16 +1862,16 @@ On one backend, writes sharing an account run in acceptance order. The database 
 
 ## Read balances, rankings and history
 
-Use `api.peekBalance(playerId, coin)` for a synchronous snapshot. It returns `null` until ready. For an authoritative balance or an offline player, use the future from `api.readBalance(playerId, coin)`. To display the balance after a particular write, use its `result.balance()`.
+Use `api.peekBalance(playerId, money)` for a synchronous snapshot. It returns `null` until ready. For an authoritative balance or an offline player, use the future from `api.readBalance(playerId, money)`. To display the balance after a particular write, use its `result.balance()`.
 
 ```java
-var ranks = api.top(coin, 10, 5);
+var ranks = api.top(money, 10, 5);
 var query = net.momirealms.sparrow.feature.economy.history.EconomyHistoryQuery.search(
-    playerId, coin.id(), BigDecimal.ONE, null, java.time.Duration.ofDays(7));
+    playerId, money.id(), BigDecimal.ONE, null, java.time.Duration.ofDays(7));
 var firstPage = api.history(query, null, 20);
 ```
 
-The ranking example skips ten wallets and returns ranks 11 through 15 with their UUIDs and four-decimal balances. Use `api.top(coin, limit)` to start at rank one with any positive integer limit. Each call reads the current ranking. The history example returns successful changes of at least one unit in either direction over the last seven days. Read `page.entries()` when the future completes. If `page.next()` is present, reuse the same query and pass that cursor to fetch the next page.
+The ranking example skips ten wallets and returns ranks 11 through 15 with their UUIDs and four-decimal balances. Use `api.top(money, limit)` to start at rank one with any positive integer limit. Each call reads the current ranking. The history example returns successful changes of at least one unit in either direction over the last seven days. Read `page.entries()` when the future completes. If `page.next()` is present, reuse the same query and pass that cursor to fetch the next page.
 
 # Cooldown API
 

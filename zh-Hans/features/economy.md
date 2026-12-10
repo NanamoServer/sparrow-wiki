@@ -2,7 +2,7 @@
 
 原文：<https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy>
 
-在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money` 或 `/coins`，点券使用 `/points`。每种货币独立记账，新玩家余额为零。
+在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money`，点券使用 `/points`。每种货币独立记账，新玩家余额为零。
 
 ## 命令与权限速查
 
@@ -32,24 +32,24 @@
     - `economy`
       - `economy.yml` — 设置查账页大小、流水保留天数和 Vault 币种。
       - `currencies`
-        - `coin.yml` — 金币的显示格式、命令别名和转账规则。
-        - `points.yml` — 点券默认显示整数，并关闭玩家转账。
+        - `money.yml` — 金币的显示格式、命令别名和转账规则。
+        - `point.yml` — 点券默认显示整数，并关闭玩家转账。
 
 ### economy.yml
 
 ```yaml
 vault:
   enabled: true  # 安装 Vault 时启用兼容。
-  currency: "coin"  # 填写币种文件名，不带 .yml。
+  currency: "money"  # 填写币种文件名，不带 .yml。
 
 history:
   retention-days: 90  # 从成交时间起算，0 表示永久保留。
   page-size: 15  # 每页展示的流水条数，至少为 1。
 ```
 
-安装 Vault 时，使用 Vault 的商店等插件会通过 `vault.currency` 指定的币种收付款。这里填币种 ID，例如 `coin`。`history.retention-days` 从成交时间起算，设为 `0` 可永久保留流水。`history.page-size` 控制查账窗口每页行数，至少为 `1`。
+安装 Vault 时，使用 Vault 的商店等插件会通过 `vault.currency` 指定的币种收付款。这里填币种 ID，例如 `money`。`history.retention-days` 从成交时间起算，设为 `0` 可永久保留流水。`history.page-size` 控制查账窗口每页行数，至少为 `1`。
 
-### coin.yml
+### money.yml
 
 ```yaml
 display:
@@ -60,7 +60,7 @@ display:
   group-thousands: true  # 格式化金额时使用千分位。
 
 commands:
-  aliases: [money, coins]  # 命令别名，不带斜杠。
+  aliases: [money]  # 命令别名，不带斜杠。
 
 balance:
   precision: 2  # 可选 0～2；2 表示显示到小数点后两位。
@@ -71,7 +71,7 @@ transfer:
   permission: ""  # 留空表示不额外要求付款权限。
 ```
 
-### points.yml
+### point.yml
 
 ```yaml
 display:
@@ -94,7 +94,7 @@ transfer:
 
 ## 设置币种
 
-在 `plugins/Sparrow/features/economy/currencies/` 中编辑币种文件。文件名是币种 ID；想把金币改叫「云币」，只改 `coin.yml` 的 `display.name`。`commands.aliases` 决定命令名，`display.format` 和 `display.short-format` 可以使用 `<amount>`、`<name>`、`<symbol>`。`balance.precision` 支持 0～2；设为 2 时，实际余额 123.4993 显示为 123.49。
+在 `plugins/Sparrow/features/economy/currencies/` 中编辑币种文件。文件名是币种 ID；想把金币改叫「云币」，只改 `money.yml` 的 `display.name`。`commands.aliases` 决定命令名，`display.format` 和 `display.short-format` 可以使用 `<amount>`、`<name>`、`<symbol>`。`balance.precision` 支持 0～2；设为 2 时，实际余额 123.4993 显示为 123.49。
 
 `transfer.enabled` 控制玩家转账；默认金币可转，点券不可转。`transfer.permission` 可以额外限制付款人。`transfer.allow-offline-recipient` 默认关闭，玩家仍可向其他服的在线玩家转账。管理员可以给离线钱包增扣款；给在线目标增扣时，对方会收到通知，命令末尾加 `--silent` 或 `-s` 可静默操作。
 
@@ -114,11 +114,11 @@ transfer:
 
 | 占位符 | 输出规则 | 示例 |
 | - | - | - |
-| `%sparroweco_balance_coin%` | 按币种展示精度截断的纯数字，无千分位 | `12345.67` |
-| `%sparroweco_integer_balance_coin%` | 向下取整，无小数位 | `12345` |
-| `%sparroweco_formatted_balance_coin%` | 套用 `display.format`，输出纯文本 | `12,345.67 金币` |
-| `%sparroweco_short_balance_coin%` | 套用 `display.short-format`，以 K、M、B 缩写 | `12.34K 金币` |
+| `%sparroweco_balance_money%` | 按币种展示精度截断的纯数字，无千分位 | `12345.67` |
+| `%sparroweco_integer_balance_money%` | 向下取整，无小数位 | `12345` |
+| `%sparroweco_formatted_balance_money%` | 套用 `display.format`，输出纯文本 | `12,345.67 金币` |
+| `%sparroweco_short_balance_money%` | 套用 `display.short-format`，以 K、M、B 缩写 | `12.34K 金币` |
 
-查点券时把末尾的 `coin` 换成 `points`，例如 `%sparroweco_balance_points%`。在 Sparrow 自己的 MiniMessage 文本中写 `<papi:sparroweco_formatted_balance_coin>`；其他支持 PlaceholderAPI 的插件使用表中的百分号写法。
+查点券时把末尾的 `money` 换成 `point`，例如 `%sparroweco_balance_point%`。在 Sparrow 自己的 MiniMessage 文本中写 `<papi:sparroweco_formatted_balance_money>`；其他支持 PlaceholderAPI 的插件使用表中的百分号写法。
 
 [命令与权限](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/commands.mdx) · [货币经济 API](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/api/economy.mdx)

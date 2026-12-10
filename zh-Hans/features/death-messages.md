@@ -161,7 +161,8 @@ rules:
 | `<arg:death_reason>` | 床或重生锚爆炸的特殊死亡原因链接。 |
 | `<arg:original>` | 完整原版死亡消息，保留其原有名称和悬浮详情。 |
 | `<arg:server>` | 死亡发生的服务器 ID。 |
-| `<arg:world>` | 死亡发生的世界名称。 |
+| `<arg:world>` | 死亡发生世界的[别名](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/intro.mdx#世界与区域别名)。 |
+| `<arg:region>` | 死亡位置所在区域的[别名](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/intro.mdx#世界与区域别名)，不在任何区域内时为空。 |
 | `<arg:x>`、`<arg:y>`、`<arg:z>` | 死亡位置的方块坐标。 |
 | `<arg:message_key>` | 此次死亡对应的原版消息标识。 |
 

@@ -15,12 +15,39 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | 文件 | 内容 |
 | - | - |
 | `config.yml` | 数据库、Redis 等基础配置。 |
-| `server.yml` | 当前服务器的 ID 与标签。 |
+| `server.yml` | 当前服务器的 ID、标签，以及世界与区域别名。 |
 | `commands.yml` | 命令入口、开关和权限；修改后重启。 |
 | `modules.yml` | 功能模块开关。 |
 | `features/` | 各模块的独立配置。 |
 
 用 `/spr feature-list` 在游戏中打开模块列表，选择模块可查看状态及热启停支持。有对应命令权限时可在详情中切换模块。`/spr feature-enable <模块>` 和 `/spr feature-disable <模块>` 只切换当前状态，不保存开关。需要在重载或重启后保留选择时，请修改 `modules.yml`。配置修改后执行 `/spr reload`，需要重启的设置以命令反馈为准。
+
+## 世界与区域别名
+
+在 `server.yml` 中为本服的世界和世界中的区域设置玩家看到的名称：
+
+```yaml
+world-aliases:
+  world: 古云大陆
+region-aliases:
+  - world: world
+    name: 主城
+    area:
+      from: [-200, -200]
+      to: [200, 200]
+  - world: world
+    name: 地下城
+    area:
+      from: [100, -64, 100]
+      to: [300, 0, 300]
+```
+
+家、传送点、玩家信息和传送反馈中出现世界时显示世界别名，没有设置别名的世界显示为“未知世界”。区域别名用于死亡消息的 `<arg:region>`。
+
+- `from` 和 `to` 是区域的两个对角，先写哪个都可以，边界上的方块也算在区域内。
+- 两个角都写 `[x, z]` 时，区域覆盖从底到顶的整个高度；都写 `[x, y, z]` 时，只包含这段高度，坐标顺序与 F3 中显示的一致。
+- 区域重叠时采用先写的一条，例如把城中的小区域写在整座城的前面。
+- 修改后执行 `/spr reload`，其他子服也会随之显示新的别名。
 
 跨服功能需要子服共用数据库和 Redis，并在代理端安装 Sparrow 配套插件。PlaceholderAPI 是文本占位符的可选依赖；LuckPerms 用于权限查询。跨服复活需要能在服务器之间同步死亡状态的插件，例如 SparrowSync。
 
@@ -96,7 +123,7 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | 命令 | 用途 | 默认权限 |
 | - | - | - |
 | `/give <player> <item> [count]` | 发放原版或 CraftEngine 物品，支持跨服。 | `sparrow.command.give` |
-| `/heal [player [--value <amount>]]` | 恢复生命值，不补饥饿值或清除效果。 | `sparrow.command.heal[.other]` |
+| `/heal [player [--value <amount>]]` | 恢复生命值，并补满饥饿值和饱和度；不清除效果。 | `sparrow.command.heal[.other]` |
 | `/feed [player [--value <amount>]]` | 恢复饥饿值。 | `sparrow.command.feed[.other]` |
 | `/air <player> [--value <amount>]` | 设置剩余氧气；省略数值时补满。 | `sparrow.command.air` |
 | `/fly [player [enabled]]` | 切换飞行，或为指定玩家设置开关。 | `sparrow.command.fly[.other]` |
@@ -109,6 +136,7 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | `/knockback <x> <y> <z> [player]` | 设置击退方向和速度。 | `sparrow.command.knockback[.other]` |
 | `/hat [player]` | 将一件主手物品戴在头上。 | `sparrow.command.hat[.other]` |
 | `/respawn [player]` | 让已死亡的玩家重生。 | `sparrow.command.respawn[.other]` |
+| `/afk [player <on\|off> [-s]]` | 切换自己的 [AFK](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/afk.mdx) 状态，或设置本服玩家的状态。 | `sparrow.command.afk[.other]` |
 | `/suicide` | 自杀。 | `sparrow.command.suicide` |
 | `/patrol [targets]` | 轮流巡查玩家，支持跨服。 | `sparrow.command.patrol` |
 | `/force-say <player> <text>` | 让本服玩家发言。 | `sparrow.command.force_say` |
@@ -208,6 +236,7 @@ Sparrow 提供日常管理命令，以及家、传送点、传送请求、随机
 | 权限 | 用途 |
 | - | - |
 | `sparrow.bypass.maintenance` | 维护期间允许进入。 |
+| `sparrow.bypass.afk` | 不会被自动标记为 AFK，也不会因空闲被踢出。 |
 | 每种[电梯](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/elevator.mdx)的 `use_permission` | 将配置的权限节点授予可以乘坐这类电梯的玩家。默认留空，所有人均可使用。 |
 | `sparrow.bypass.player_limit` | 满员时允许进入。 |
 | `sparrow.bypass.patrol` | 不被巡查选中。 |
@@ -394,6 +423,104 @@ source-order: [online, api]
 # 维护期间向在线玩家显示提示条
 boss-bar:
   enabled: true
+```
+
+# 挂机检测
+
+原文：<https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/afk>
+
+模块 `afk` · 配置 `features/afk.yml`
+
+把一段时间没有操作的玩家标记为 AFK，空闲太久时可以踢出或送到别的服务器。群组内的其他服务器也能通过占位符看到谁在 AFK。
+
+模块默认关闭，在 `modules.yml` 中设置 `afk: true` 开启。
+
+## 命令与权限速查
+
+| 命令 | 用途 | 默认权限 |
+| - | - | - |
+| `/afk` | 切换自己的 AFK 状态。 | `sparrow.command.afk` |
+| `/afk <player> <on\|off> [-s]` | 设置本服某位玩家的 AFK 状态。 | `sparrow.command.afk.other` |
+
+### 附加权限
+
+| 权限 | 用途 |
+| - | - |
+| `sparrow.bypass.afk` | 不会被自动标记为 AFK，也不会因空闲被踢出。`/afk` 仍可使用。 |
+
+权限插件中没有单独设置时，OP 默认拥有 `sparrow.bypass.afk`。想让 OP 也参与检测，给他把这个权限设为 `false`。
+
+## 使用说明
+
+```text
+/afk
+/afk Steve on
+/afk Steve off -s
+```
+
+`/afk` 只能切换自己的状态。要改别人的状态，需要写明玩家名，再选 `on` 或 `off`。加上 `-s` 时悄悄修改：玩家收不到提示，也不执行进入或退出命令。
+
+### 哪些操作算活动
+
+玩家连续 `idle-time` 秒没有任何操作，就会被标记为 AFK。下面任何一种操作都会让玩家立刻回来，并重新开始计时：
+
+- 按下或松开移动、跳跃、潜行、疾跑键
+- 转动视角
+- 聊天或执行命令
+- 破坏、放置、攻击、使用物品，或与方块、实体交互
+- 切换手持物品，在物品栏中点击，合成、交易、改名，编辑告示牌和书
+- 点击对话框按钮或重生按钮
+
+不是玩家自己做出的移动不算活动：被水流、气泡柱、活塞或其他玩家推动，受到击退，掉落，乘坐矿车，或者被服务器传送，都不会让玩家离开 AFK。一直按住某个键只在按下的那一刻算一次。`/afk` 本身不算活动，所以玩家可以用它退出 AFK。
+
+AFK 状态由各服务器分别记录，不会保存。玩家进服或切换服务器后重新开始计时。
+
+### 空闲踢出
+
+`kick.time` 是从玩家最后一次活动算起的总空闲时长。到达后先执行 `timeout` 命令，然后踢出玩家；如果填写了 `kick.server`，则改为把玩家送到那台服务器，送不过去时仍然踢出。拥有 `sparrow.bypass.afk` 的玩家不会被踢出。
+
+### 命令
+
+`commands.enter`、`commands.leave` 和 `commands.timeout` 分别在玩家进入 AFK、回来和空闲超时时以控制台身份执行，开头的 `/` 可写可不写。命令中可以使用：
+
+| 标签 | 内容 |
+| - | - |
+| `<arg:player>` | 玩家名 |
+| `<arg:uuid>` | 玩家 UUID |
+| `<arg:time>` | 在 `leave` 中是这次 AFK 了多久，在 `timeout` 中是空闲了多久。`enter` 中没有这个参数。 |
+| `<papi:...>` | 以该玩家解析的 PlaceholderAPI 占位符 |
+
+其他 MiniMessage 标签会原样保留，`/broadcast` 等命令仍能读取自己的格式。隐身玩家和使用 `-s` 时不执行进入与退出命令；超时命令总会执行。玩家在 AFK 状态下离开服务器时，不执行退出命令。
+
+## PlaceholderAPI
+
+以下占位符读取全群组的 AFK 状态，玩家在其他服务器上也能查到。
+
+| Placeholder | 结果 |
+| - | - |
+| `%sparrowafk_status%` | 处于 AFK 时为 `true`，否则为 `false` |
+| `%sparrowafk_time%` | 已经 AFK 了多久，不在 AFK 时为空 |
+
+## 配置示例
+
+```yaml
+# 5 分钟没有操作即标记为 AFK; 填 -1 则只能用 /afk
+idle-time: 300
+# 进入和退出 AFK 时提示本人
+notify-self: true
+
+kick:
+  # 超时前的总空闲秒数; 填 -1 关闭
+  time: 1800
+  # 不踢出, 改为送回大厅
+  server: 'lobby'
+
+commands:
+  enter:
+  - 'broadcast <gray><arg:player> 暂时离开了 --local'
+  leave:
+  - 'broadcast <gray><arg:player> 回来了, 离开了 <arg:time> --local'
+  timeout: []
 ```
 
 # 在线时间统计
@@ -676,7 +803,8 @@ rules:
 | `<arg:death_reason>` | 床或重生锚爆炸的特殊死亡原因链接。 |
 | `<arg:original>` | 完整原版死亡消息，保留其原有名称和悬浮详情。 |
 | `<arg:server>` | 死亡发生的服务器 ID。 |
-| `<arg:world>` | 死亡发生的世界名称。 |
+| `<arg:world>` | 死亡发生世界的[别名](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/intro.mdx#世界与区域别名)。 |
+| `<arg:region>` | 死亡位置所在区域的[别名](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/intro.mdx#世界与区域别名)，不在任何区域内时为空。 |
 | `<arg:x>`、`<arg:y>`、`<arg:z>` | 死亡位置的方块坐标。 |
 | `<arg:message_key>` | 此次死亡对应的原版消息标识。 |
 
@@ -904,8 +1032,10 @@ regions:
     permission: sparrow.rtp.wild  # 示例区域所需的权限
     area:
       world:
-        - x: [-5000, 5000]
-          z: [-5000, 5000]
+        - from: [-5000, -5000]
+          to: [5000, 5000]
+        - from: [6000, 60, -500]  # 只在脚位于 Y 60 到 120 的方块时落点
+          to: [7000, 120, 500]
 ```
 
 ```text
@@ -913,9 +1043,11 @@ regions:
 /rtp-range Steve survival world 500 5000 --center-x 0 --center-z 0
 ```
 
-`server` 省略时使用本服，`permission` 省略时不限制区域权限。一个区域可包含多个世界和矩形，矩形可添加 `y: [60, 120]` 限制脚底高度。
+`server` 省略时使用本服，`permission` 省略时不限制区域权限。一个区域可包含多个世界，每个世界可列出多个范围，范围之间可以重叠。
 
-`rtp-range` 使用方形环带，最小半径为 `0` 时为完整正方形。中心默认 `(0, 0)`；`--min-y` 与 `--max-y` 必须一起提供。两条命令共用 RTP 冷却，支持 `--silent` / `-s`。
+`from` 和 `to` 是范围的两个对角，先写哪个都可以，边界上的方块也算在范围内。两个角都写 `[x, z]` 时使用世界的全部高度；都写 `[x, y, z]` 时，玩家脚所在方块的 Y 须在两者之间，例如 `60` 到 `120` 时，站在 Y 为 120 的半砖上可以，站在 Y 为 120 的完整方块顶上则超出范围。
+
+`rtp-range` 使用方形环带，最小半径为 `0` 时为完整正方形。中心默认 `(0, 0)`；`--min-y` 与 `--max-y` 填整数，按同样的方式限制脚所在方块的 Y，必须一起提供。两条命令共用 RTP 冷却，支持 `--silent` / `-s`。
 
 冷却和倒计时见[传送选项](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/teleport/overview.mdx)，落点选择见[落点规则](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/teleport/processors.mdx)。
 
@@ -1165,7 +1297,7 @@ max-homes: 3
 
 原文：<https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy>
 
-在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money` 或 `/coins`，点券使用 `/points`。每种货币独立记账，新玩家余额为零。
+在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money`，点券使用 `/points`。每种货币独立记账，新玩家余额为零。
 
 ## 命令与权限速查
 
@@ -1195,24 +1327,24 @@ max-homes: 3
     - `economy`
       - `economy.yml` — 设置查账页大小、流水保留天数和 Vault 币种。
       - `currencies`
-        - `coin.yml` — 金币的显示格式、命令别名和转账规则。
-        - `points.yml` — 点券默认显示整数，并关闭玩家转账。
+        - `money.yml` — 金币的显示格式、命令别名和转账规则。
+        - `point.yml` — 点券默认显示整数，并关闭玩家转账。
 
 ### economy.yml
 
 ```yaml
 vault:
   enabled: true  # 安装 Vault 时启用兼容。
-  currency: "coin"  # 填写币种文件名，不带 .yml。
+  currency: "money"  # 填写币种文件名，不带 .yml。
 
 history:
   retention-days: 90  # 从成交时间起算，0 表示永久保留。
   page-size: 15  # 每页展示的流水条数，至少为 1。
 ```
 
-安装 Vault 时，使用 Vault 的商店等插件会通过 `vault.currency` 指定的币种收付款。这里填币种 ID，例如 `coin`。`history.retention-days` 从成交时间起算，设为 `0` 可永久保留流水。`history.page-size` 控制查账窗口每页行数，至少为 `1`。
+安装 Vault 时，使用 Vault 的商店等插件会通过 `vault.currency` 指定的币种收付款。这里填币种 ID，例如 `money`。`history.retention-days` 从成交时间起算，设为 `0` 可永久保留流水。`history.page-size` 控制查账窗口每页行数，至少为 `1`。
 
-### coin.yml
+### money.yml
 
 ```yaml
 display:
@@ -1223,7 +1355,7 @@ display:
   group-thousands: true  # 格式化金额时使用千分位。
 
 commands:
-  aliases: [money, coins]  # 命令别名，不带斜杠。
+  aliases: [money]  # 命令别名，不带斜杠。
 
 balance:
   precision: 2  # 可选 0～2；2 表示显示到小数点后两位。
@@ -1234,7 +1366,7 @@ transfer:
   permission: ""  # 留空表示不额外要求付款权限。
 ```
 
-### points.yml
+### point.yml
 
 ```yaml
 display:
@@ -1257,7 +1389,7 @@ transfer:
 
 ## 设置币种
 
-在 `plugins/Sparrow/features/economy/currencies/` 中编辑币种文件。文件名是币种 ID；想把金币改叫「云币」，只改 `coin.yml` 的 `display.name`。`commands.aliases` 决定命令名，`display.format` 和 `display.short-format` 可以使用 `<amount>`、`<name>`、`<symbol>`。`balance.precision` 支持 0～2；设为 2 时，实际余额 123.4993 显示为 123.49。
+在 `plugins/Sparrow/features/economy/currencies/` 中编辑币种文件。文件名是币种 ID；想把金币改叫「云币」，只改 `money.yml` 的 `display.name`。`commands.aliases` 决定命令名，`display.format` 和 `display.short-format` 可以使用 `<amount>`、`<name>`、`<symbol>`。`balance.precision` 支持 0～2；设为 2 时，实际余额 123.4993 显示为 123.49。
 
 `transfer.enabled` 控制玩家转账；默认金币可转，点券不可转。`transfer.permission` 可以额外限制付款人。`transfer.allow-offline-recipient` 默认关闭，玩家仍可向其他服的在线玩家转账。管理员可以给离线钱包增扣款；给在线目标增扣时，对方会收到通知，命令末尾加 `--silent` 或 `-s` 可静默操作。
 
@@ -1277,12 +1409,12 @@ transfer:
 
 | 占位符 | 输出规则 | 示例 |
 | - | - | - |
-| `%sparroweco_balance_coin%` | 按币种展示精度截断的纯数字，无千分位 | `12345.67` |
-| `%sparroweco_integer_balance_coin%` | 向下取整，无小数位 | `12345` |
-| `%sparroweco_formatted_balance_coin%` | 套用 `display.format`，输出纯文本 | `12,345.67 金币` |
-| `%sparroweco_short_balance_coin%` | 套用 `display.short-format`，以 K、M、B 缩写 | `12.34K 金币` |
+| `%sparroweco_balance_money%` | 按币种展示精度截断的纯数字，无千分位 | `12345.67` |
+| `%sparroweco_integer_balance_money%` | 向下取整，无小数位 | `12345` |
+| `%sparroweco_formatted_balance_money%` | 套用 `display.format`，输出纯文本 | `12,345.67 金币` |
+| `%sparroweco_short_balance_money%` | 套用 `display.short-format`，以 K、M、B 缩写 | `12.34K 金币` |
 
-查点券时把末尾的 `coin` 换成 `points`，例如 `%sparroweco_balance_points%`。在 Sparrow 自己的 MiniMessage 文本中写 `<papi:sparroweco_formatted_balance_coin>`；其他支持 PlaceholderAPI 的插件使用表中的百分号写法。
+查点券时把末尾的 `money` 换成 `point`，例如 `%sparroweco_balance_point%`。在 Sparrow 自己的 MiniMessage 文本中写 `<papi:sparroweco_formatted_balance_money>`；其他支持 PlaceholderAPI 的插件使用表中的百分号写法。
 
 [命令与权限](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/commands.mdx) · [货币经济 API](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/api/economy.mdx)
 
@@ -1694,23 +1826,23 @@ HighlightSubmission preview = Highlight.builder()
 ```java
 EconomyApi api = EconomyApi.get();
 if (api == null) return;
-EconomyCurrency coin = api.currency("coin");
-if (coin == null) return;
+EconomyCurrency money = api.currency("money");
+if (money == null) return;
 ```
 
-模块未启用时，`get()` 返回 `null`。查币种用配置文件名对应的 ID，例如 `coin.yml` 用 `coin`。未注册的 ID 返回 `null`。把查到的 `EconomyCurrency` 传给后续操作，`api.currencies()` 可以列出已注册的币种。
+模块未启用时，`get()` 返回 `null`。查币种用配置文件名对应的 ID，例如 `money.yml` 用 `money`。未注册的 ID 返回 `null`。把查到的 `EconomyCurrency` 传给后续操作，`api.currencies()` 可以列出已注册的币种。
 
 ## 发奖励、扣款和转账
 
 ```java
-var reward = api.give(playerId, coin, new BigDecimal("12.50"), "QuestPlugin");
-var debit = api.take(playerId, coin, new BigDecimal("2.00"), "QuestPlugin", "Entry fee");
+var reward = api.give(playerId, money, new BigDecimal("12.50"), "QuestPlugin");
+var debit = api.take(playerId, money, new BigDecimal("2.00"), "QuestPlugin", "Entry fee");
 ```
 
 每次写入都要填写 `actor`，管理员查账时能看到谁发起了操作。`reason` 可省略。金额用十进制字符串构造 `BigDecimal`，钱包按四位小数四舍五入；显示时才按币种精度向下截断。
 
 ```java
-api.transfer(buyer, seller, coin, new BigDecimal("18.75"), "ChestShop", "3 golden apples")
+api.transfer(buyer, seller, money, new BigDecimal("18.75"), "ChestShop", "3 golden apples")
     .whenComplete((result, error) -> {
         if (error != null) {
             logger.log(java.util.logging.Level.SEVERE, "Payment failed", error);
@@ -1730,16 +1862,16 @@ api.transfer(buyer, seller, coin, new BigDecimal("18.75"), "ChestShop", "3 golde
 
 ## 读余额、排名和流水
 
-`api.peekBalance(playerId, coin)` 同步读取快照，尚未就绪时返回 `null`。需要权威余额或查询离线玩家时，用 `api.readBalance(playerId, coin)` 返回的 Future。要显示刚成交后的余额，直接取本笔 `result.balance()`。
+`api.peekBalance(playerId, money)` 同步读取快照，尚未就绪时返回 `null`。需要权威余额或查询离线玩家时，用 `api.readBalance(playerId, money)` 返回的 Future。要显示刚成交后的余额，直接取本笔 `result.balance()`。
 
 ```java
-var ranks = api.top(coin, 10, 5);
+var ranks = api.top(money, 10, 5);
 var query = net.momirealms.sparrow.feature.economy.history.EconomyHistoryQuery.search(
-    playerId, coin.id(), BigDecimal.ONE, null, java.time.Duration.ofDays(7));
+    playerId, money.id(), BigDecimal.ONE, null, java.time.Duration.ofDays(7));
 var firstPage = api.history(query, null, 20);
 ```
 
-排名示例跳过前 10 名，取第 11～15 名的 UUID 和四位余额。`api.top(coin, limit)` 从榜首开始，接受任意正整数人数。每次查询独立取数。流水示例查最近 7 天、变动绝对值至少为 1 的成功记录；在 Future 完成后取 `page.entries()`，若 `page.next()` 非空，用原来的 `query` 和这个游标查询下一页。
+排名示例跳过前 10 名，取第 11～15 名的 UUID 和四位余额。`api.top(money, limit)` 从榜首开始，接受任意正整数人数。每次查询独立取数。流水示例查最近 7 天、变动绝对值至少为 1 的成功记录；在 Future 完成后取 `page.entries()`，若 `page.next()` 非空，用原来的 `query` 和这个游标查询下一页。
 
 # 冷却 API
 
