@@ -2,7 +2,7 @@
 
 原文：<https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy>
 
-在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money`，点券使用 `/points`。每种货币独立记账，新玩家余额为零。
+在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money` 或 `/eco`，点券使用 `/point`。每种货币独立记账，新玩家余额为零。
 
 ## 命令与权限速查
 
@@ -10,8 +10,8 @@
 
 | 命令 | 用途 | 权限 |
 | - | - | - |
-| `/money` | 查看自己的余额 | `sparrow.command.economy.balance` |
-| `/money balance <player>` | 查看玩家的精确余额 | `sparrow.command.economy.inspect` |
+| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.inspect` |
+| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的精确余额 | `sparrow.command.economy.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.give` |
 | `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.take` |
 | `/money pay <player> <amount>` | 转账 | `sparrow.command.economy.pay` |
@@ -19,6 +19,8 @@
 | `/money history all` | 查看币种流水 | `sparrow.command.economy.history` |
 | `/money history player <player>` | 按玩家查账 | `sparrow.command.economy.history` |
 | `/money history transaction <id>` | 查看整笔交易 | `sparrow.command.economy.history` |
+
+升级时，将原有的 `sparrow.command.economy.balance` 换成 `sparrow.command.economy.inspect`。需要查账的管理员还应获得 `sparrow.command.economy.inspect.other`。只要填写了玩家名或 UUID，即使查的是自己，也需要这项权限。
 
 `sparrow.command.economy.pay.offline` 允许向离线玩家付款，默认 OP 拥有。查账列表接受 `--min`、`--max` 和 `--within`。
 
@@ -60,7 +62,7 @@ display:
   group-thousands: true  # 格式化金额时使用千分位。
 
 commands:
-  aliases: [money]  # 命令别名，不带斜杠。
+  aliases: [money, eco]  # 命令别名，不带斜杠。
 
 balance:
   precision: 2  # 可选 0～2；2 表示显示到小数点后两位。
@@ -82,7 +84,7 @@ display:
   group-thousands: true  # 格式化金额时使用千分位。
 
 commands:
-  aliases: [points]  # 命令别名，不带斜杠。
+  aliases: [point]  # 命令别名，不带斜杠。
 
 balance:
   precision: 0  # 只显示整数，实际余额保留四位。

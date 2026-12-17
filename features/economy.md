@@ -2,7 +2,7 @@
 
 Source: <https://nanamoserver.github.io/sparrow-wiki/features/economy>
 
-Set `economy: true` in `modules.yml` and restart. Use `/money` for money and `/points` for points. Each wallet starts at zero for each currency.
+Set `economy: true` in `modules.yml` and restart. Use `/money` or `/eco` for money and `/point` for points. Each wallet starts at zero for each currency.
 
 ## Command and permission reference
 
@@ -10,8 +10,8 @@ Examples use `/money`, the command for the `money` currency. The same branches a
 
 | Command | Purpose | Permission |
 | - | - | - |
-| `/money` | Show your balance | `sparrow.command.economy.balance` |
-| `/money balance <player>` | Inspect a player’s exact balance | `sparrow.command.economy.inspect` |
+| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.inspect` |
+| `/money balance <player>`, `/money bal <player>` | Inspect a player’s exact balance | `sparrow.command.economy.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.take` |
 | `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.pay` |
@@ -19,6 +19,8 @@ Examples use `/money`, the command for the `money` currency. The same branches a
 | `/money history all` | Browse currency history | `sparrow.command.economy.history` |
 | `/money history player <player>` | Filter history by player | `sparrow.command.economy.history` |
 | `/money history transaction <id>` | Inspect one transaction | `sparrow.command.economy.history` |
+
+When upgrading, replace `sparrow.command.economy.balance` with `sparrow.command.economy.inspect`. Give staff `sparrow.command.economy.inspect.other` to check exact balances. This permission applies whenever a name or UUID is supplied, even for your own account.
 
 `sparrow.command.economy.pay.offline` allows payments to offline players and defaults to OP. History lists accept `--min`, `--max` and `--within`.
 
@@ -60,7 +62,7 @@ display:
   group-thousands: true  # Group digits in formatted amounts.
 
 commands:
-  aliases: [money]  # Command names without the slash.
+  aliases: [money, eco]  # Command names without the slash.
 
 balance:
   precision: 2  # Use 0 to 2; 2 displays two decimal places.
@@ -82,7 +84,7 @@ display:
   group-thousands: true  # Group digits in formatted amounts.
 
 commands:
-  aliases: [points]  # Command names without the slash.
+  aliases: [point]  # Command names without the slash.
 
 balance:
   precision: 0  # Display whole numbers; wallets retain four decimals.

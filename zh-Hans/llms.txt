@@ -27,7 +27,7 @@ English：[llms.txt](https://nanamoserver.github.io/sparrow-wiki/llms.txt)
 - [出生点](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/spawn.md): 模块 spawn · 配置 features/spawn.yml
 - [传送点](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/warp.md): 模块 warp · 配置 features/warp.yml
 - [家](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/home.md): 模块 home · 配置 features/home.yml
-- [多货币经济](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy.md): 在 modules.yml 设置 economy: true 后重启。默认金币使用 /money，点券使用 /points。每种货币独立记账，新玩家余额为零。
+- [多货币经济](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy.md): 在 modules.yml 设置 economy: true 后重启。默认金币使用 /money 或 /eco，点券使用 /point。每种货币独立记账，新玩家余额为零。
 - [传送请求](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/tpa.md): 模块 tpa · 配置 features/tpa.yml
 
 ## 传送配置

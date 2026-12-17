@@ -14,8 +14,8 @@ Examples use `/money`, the command for the `money` currency. The same branches a
 
 | Command | Purpose | Permission |
 | - | - | - |
-| `/money` | Show your balance | `sparrow.command.economy.balance` |
-| `/money balance <player>` | Inspect a player’s exact balance | `sparrow.command.economy.inspect` |
+| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.inspect` |
+| `/money balance <player>`, `/money bal <player>` | Inspect a player’s exact balance | `sparrow.command.economy.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.take` |
 | `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.pay` |
@@ -205,10 +205,12 @@ Teleport override permissions are configurable in each feature's `teleport-optio
 
 [Online time guide](https://nanamoserver.github.io/sparrow-wiki/features/online-time.mdx)
 
+Reports are available in game only. You can also use `/sparrow analytics` in place of `/spr analytics`.
+
 | Command | Purpose | Permission |
 | - | - | - |
-| `/online-time` | Open overview | `sparrow.command.online_time.report` |
-| `/online-time new [date]` | New registrations | `sparrow.command.online_time.report` |
-| `/online-time retention` | Exact-day retention | `sparrow.command.online_time.report` |
-| `/online-time player <player>` | Player records | `sparrow.command.online_time.report` |
-| `/online-time calendar <player> [month]` | Records for a month | `sparrow.command.online_time.report` |
+| `/spr analytics` | Open overview | `sparrow.command.analytics` |
+| `/spr analytics new [date]` | New registrations | `sparrow.command.analytics` |
+| `/spr analytics retention` | Exact-day retention | `sparrow.command.analytics` |
+| `/spr analytics player <player>` | Player records | `sparrow.command.analytics` |
+| `/spr analytics calendar <player> [month]` | Records for a month | `sparrow.command.analytics` |

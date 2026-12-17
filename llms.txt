@@ -27,7 +27,7 @@ Every link below points to the Markdown version of that page. All pages combined
 - [Spawn](https://nanamoserver.github.io/sparrow-wiki/features/spawn.md): Module spawn · Configuration features/spawn.yml
 - [Warps](https://nanamoserver.github.io/sparrow-wiki/features/warp.md): Module warp · Configuration features/warp.yml
 - [Homes](https://nanamoserver.github.io/sparrow-wiki/features/home.md): Module home · Configuration features/home.yml
-- [Multi-currency economy](https://nanamoserver.github.io/sparrow-wiki/features/economy.md): Set economy: true in modules.yml and restart. Use /money for money and /points for points. Each wallet starts at zero for each currency.
+- [Multi-currency economy](https://nanamoserver.github.io/sparrow-wiki/features/economy.md): Set economy: true in modules.yml and restart. Use /money or /eco for money and /point for points. Each wallet starts at zero for each currency.
 - [Teleport requests](https://nanamoserver.github.io/sparrow-wiki/features/tpa.md): Module tpa · Configuration features/tpa.yml
 
 ## Teleport configuration
