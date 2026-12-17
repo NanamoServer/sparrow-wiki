@@ -14,8 +14,8 @@ title: 🔑 命令与权限
 
 | 命令 | 用途 | 权限 |
 | --- | --- | --- |
-| `/money` | 查看自己的余额 | `sparrow.command.economy.balance` |
-| `/money balance <player>` | 查看玩家的精确余额 | `sparrow.command.economy.inspect` |
+| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.inspect` |
+| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的精确余额 | `sparrow.command.economy.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.give` |
 | `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.take` |
 | `/money pay <player> <amount>` | 转账 | `sparrow.command.economy.pay` |
@@ -206,10 +206,12 @@ title: 🔑 命令与权限
 
 [在线时间统计详情](./features/online-time.mdx)
 
+报表仅限游戏内使用。下表中的 `/spr analytics` 也可以写成 `/sparrow analytics`。
+
 | 命令 | 用途 | 权限 |
 | --- | --- | --- |
-| `/online-time` | 每日活跃概览 | `sparrow.command.online_time.report` |
-| `/online-time new [date]` | 新玩家名单 | `sparrow.command.online_time.report` |
-| `/online-time retention` | 精确日留存 | `sparrow.command.online_time.report` |
-| `/online-time player <player>` | 玩家在线记录 | `sparrow.command.online_time.report` |
-| `/online-time calendar <player> [month]` | 指定月份在线记录 | `sparrow.command.online_time.report` |
+| `/spr analytics` | 每日活跃概览 | `sparrow.command.analytics` |
+| `/spr analytics new [date]` | 新玩家名单 | `sparrow.command.analytics` |
+| `/spr analytics retention` | 精确日留存 | `sparrow.command.analytics` |
+| `/spr analytics player <player>` | 玩家在线记录 | `sparrow.command.analytics` |
+| `/spr analytics calendar <player> [month]` | 指定月份在线记录 | `sparrow.command.analytics` |

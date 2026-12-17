@@ -8,17 +8,17 @@ Track daily playtime, daily active players, new registrations and retention. AFK
 
 ## Commands and permission
 
-All report commands are in-game only and use `sparrow.command.online_time.report` by default.
+Enable `online_time` and run `/spr analytics` or `/sparrow analytics` in game. To change the commands or permission, edit `analytics` in `commands.yml` and restart. All reports are in-game only and use `sparrow.command.analytics` by default.
 
 | Command | Purpose |
 | --- | --- |
-| `/online-time` | Open the daily activity overview. |
-| `/online-time new [date]` | List players registered on a date; defaults to today. Use `YYYY-MM-DD`. |
-| `/online-time retention` | Open exact-day new-player retention. |
-| `/online-time player <player>` | Open the player's records for the current month. |
-| `/online-time calendar <player> [month]` | Open the same records page, optionally for `YYYY-MM`. |
+| `/spr analytics` | Open the daily activity overview. |
+| `/spr analytics new [date]` | List players registered on a date; defaults to today. Use `YYYY-MM-DD`. |
+| `/spr analytics retention` | Open exact-day new-player retention. |
+| `/spr analytics player <player>` | Open the player's records for the current month. |
+| `/spr analytics calendar <player> [month]` | Open the same records page, optionally for `YYYY-MM`. |
 
-Examples: `/online-time new 2026-11-01` and `/online-time calendar Catnies 2026-10`. Player names can refer to offline players with existing profiles. Dates and months cannot be in the future. The command configuration key is `online_time_report`.
+Examples: `/spr analytics new 2026-11-01` and `/spr analytics calendar Catnies 2026-10`. Player names can refer to offline players with existing profiles. `new` accepts dates up to today. For `calendar`, the earliest month is the later of the player’s registration month and the month tracking began. The latest is the current month. Omit the month to jump to today or specify one to start at its first available date.
 
 ## Statistics time zone
 
@@ -32,7 +32,7 @@ Days follow calendar dates in this zone. Weeks start on Monday; months start on 
 
 ## Daily activity overview
 
-![Daily activity overview, shown in Chinese](/img/online-time/overview.png)
+![Daily activity overview, earlier layout in Chinese](/img/online-time/overview.png)
 
 Each page shows 14 dates, newest first. Use previous, next, first and last page buttons.
 
@@ -43,27 +43,29 @@ Each page shows 14 dates, newest first. Use previous, next, first and last page 
 | Total time | Combined online time for all players that day. |
 | Average | Total time divided by active players; `—` when nobody was active. |
 
-Click a registration count to open that day's new-player list. The retention link in the header opens the retention report. Reports show saved records: additional online time is normally saved every minute and on departure, rather than refreshed every second. Today's provisional data is marked `*`.
+Click a registration count to open that day's new-player list. The retention link in the header opens the retention report. Reports show saved records: additional online time is normally saved every minute and on departure, rather than refreshed every second. The overview labels today’s figures as provisional and flags the first day if tracking started after midnight.
 
 ## New-player list
 
-Columns show player name, registration time, first-day playtime and active days. First-day time covers only the registration date. Active days count dates with positive online time within the reporting range and need not be consecutive.
+The chart shows registrations by hour and highlights the busiest hours. Search by full or partial player name to filter the selected day. Clear the search to see the full list.
+
+Each page lists eight players. Columns show player name, registration time, first-day playtime and active days. First-day time covers only the registration date. Active days count dates with positive online time within the reporting range and need not be consecutive.
 
 Use previous, next, first and last page buttons to browse players, and the previous-day and next-day buttons to change registration dates. Click a player name to open their records. When following a link between reports, the back button returns to the source page.
 
 ## Player online records
 
-![Player online records, shown in Chinese](/img/online-time/player.png)
+![Player online records, earlier layout in Chinese](/img/online-time/player.png)
 
 `player` and `calendar` open the same page. The header shows first registration, online time and active days for the selected month, plus cumulative online time and active days.
 
-The daily table shows eight dates per page in ascending order. Daily time covers that date. Cumulative time and active days run from the beginning of available records through the row's date, rather than only the current page or month. Dates with no playtime are also listed; today is marked `*`.
+The chart shows daily playtime for the selected month. Hover over a bar to see that day’s playtime. The daily table shows eight dates per page in ascending order. Daily time covers that date. Cumulative time and active days run from the beginning of available records through the row's date, rather than only the current page or month. Dates with no playtime are also listed; a badge identifies today.
 
-Previous and next page browse within the month. Previous and next month open the first page of the target month. Month-start and today buttons provide shortcuts. Future dates are not shown.
+Use the page arrows to browse within the month, switch months to review earlier records, or select Today to jump back. When you open a report directly, select the registration list to see who else registered that day. If you came from a list, go back to return to the same page.
 
 ## Exact-day retention
 
-Each page shows 14 registration dates, with D1, D2, D3, D4, D5, D7 and D14 columns. Registration day is D0.
+Each page shows 14 registration dates, with D1, D2, D3, D4, D5, D6, D7 and D14 columns. Registration day is D0.
 
 **DN = players in the registration cohort with online time on the Nth calendar day after registration / all players in that cohort.**
 
