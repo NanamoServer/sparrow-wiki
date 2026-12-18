@@ -10,21 +10,22 @@ Default multiword commands use hyphens, as in `/set-home`. Its permission is `sp
 
 ## Multi-currency economy
 
-Examples use `/money`, the command for the `money` currency. The same branches are available under `/economy <currency ID>`. Use `/economy history` to search across currencies.
+Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The examples use `money`. The commands `/money`, `/eco` and `/economy money` share the same permissions. For points, replace `money` with `point`. The global `history` permission covers transaction records across all currencies.
 
 | Command | Purpose | Permission |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.inspect` |
-| `/money balance <player>`, `/money bal <player>` | Inspect a player’s exact balance | `sparrow.command.economy.inspect.other` |
-| `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.give` |
-| `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.take` |
-| `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.pay` |
-| `/money top [limit]` | Open the rich list | `sparrow.command.economy.top` |
+| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.money.inspect` |
+| `/money balance <player>`, `/money bal <player>` | Show a player’s balance | `sparrow.command.economy.money.inspect.other` |
+| `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.money.give` |
+| `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.money.take` |
+| `/money set <player> <amount> [reason] [-s]` | Set a wallet balance | `sparrow.command.economy.money.set` |
+| `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.money.pay` |
+| `/money top [limit]` | Open the rich list | `sparrow.command.economy.money.top` |
 | `/money history all` | Browse currency history | `sparrow.command.economy.history` |
 | `/money history player <player>` | Filter history by player | `sparrow.command.economy.history` |
 | `/money history transaction <id>` | Inspect one transaction | `sparrow.command.economy.history` |
 
-`sparrow.command.economy.pay.offline` allows payments to offline players and defaults to OP. History lists accept `--min`, `--max` and `--within`.
+When `transfer.allow-offline-recipient` is off, paying an offline player also requires `sparrow.command.economy.money.pay.offline`. If `transfer.permission` is set, the sender also needs that permission. History lists accept `--min`, `--max` and `--within`.
 
 ## Plugin management
 

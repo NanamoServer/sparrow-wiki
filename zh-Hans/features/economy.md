@@ -6,23 +6,42 @@
 
 ## 命令与权限速查
 
-以金币别名 `/money` 为例。`/economy <币种 ID>` 后面可接相同子命令；`/economy history` 可跨币种查账。
+权限格式为 `sparrow.command.economy.<币种 ID>.<操作>`。下表以金币为例，`/money`、`/eco` 和 `/economy money` 共用同一组权限。点券将权限中的 `money` 换成 `point`。流水查询 `history` 共用全局权限，可跨币种查账。
 
 | 命令 | 用途 | 权限 |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.inspect` |
-| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的精确余额 | `sparrow.command.economy.inspect.other` |
-| `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.give` |
-| `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.take` |
-| `/money pay <player> <amount>` | 转账 | `sparrow.command.economy.pay` |
-| `/money top [limit]` | 打开富豪榜 | `sparrow.command.economy.top` |
+| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.money.inspect` |
+| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的余额 | `sparrow.command.economy.money.inspect.other` |
+| `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.money.give` |
+| `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.money.take` |
+| `/money set <player> <amount> [reason] [-s]` | 设置余额 | `sparrow.command.economy.money.set` |
+| `/money pay <player> <amount>` | 转账 | `sparrow.command.economy.money.pay` |
+| `/money top [limit]` | 打开富豪榜 | `sparrow.command.economy.money.top` |
 | `/money history all` | 查看币种流水 | `sparrow.command.economy.history` |
 | `/money history player <player>` | 按玩家查账 | `sparrow.command.economy.history` |
 | `/money history transaction <id>` | 查看整笔交易 | `sparrow.command.economy.history` |
 
-升级时，将原有的 `sparrow.command.economy.balance` 换成 `sparrow.command.economy.inspect`。需要查账的管理员还应获得 `sparrow.command.economy.inspect.other`。只要填写了玩家名或 UUID，即使查的是自己，也需要这项权限。
+当 `transfer.allow-offline-recipient` 关闭时，向离线玩家转账还需要 `sparrow.command.economy.money.pay.offline`。配置了 `transfer.permission` 时，付款人还须拥有该权限。查账列表接受 `--min`、`--max` 和 `--within`。
 
-`sparrow.command.economy.pay.offline` 允许向离线玩家付款，默认 OP 拥有。查账列表接受 `--min`、`--max` 和 `--within`。
+## 按币种授权
+
+如果普通玩家可以查看自己的金币和点券，但只能查别人的金币，给普通玩家组授予以下三项权限。
+
+| 权限 | 用途 |
+| - | - |
+| `sparrow.command.economy.money.inspect` | 查看自己的金币 |
+| `sparrow.command.economy.point.inspect` | 查看自己的点券 |
+| `sparrow.command.economy.money.inspect.other` | 查看指定玩家的金币 |
+
+填写玩家名或 UUID 时，即使查的是自己，也需要该币种的 `inspect.other`。如果要保密点券余额，还要检查玩家组是否继承了点券查询权限、点券排行榜权限 `sparrow.command.economy.point.top` 或全局流水权限。
+
+**旧服升级**时，除 `sparrow.command.economy.history` 外，原有全局操作权限已失效。请按币种重新授权。例如，将 `sparrow.command.economy.inspect.other` 换成 `sparrow.command.economy.money.inspect.other` 即可只开放金币查询。自定义币种使用配置文件名去掉 `.yml` 后的 ID。
+
+## 余额显示
+
+默认情况下，查看自己和指定玩家的余额都按币种的 `balance.precision` 显示。指定玩家时，语言文件中的 `command.economy.inspect` 用 `<arg:0>` 显示玩家名，用 `<arg:1>` 显示格式化余额。加入 `<arg:2>` 后，所有能使用该命令的玩家都能看到实际余额。
+
+升级不会覆盖已有语言文件。如果仍显示实际余额，请在 `plugins/Sparrow/translations/` 下对应语言的文件中，删除该消息里包含 `<arg:2>` 的整个括号及其内容。
 
 ## 默认配置
 
