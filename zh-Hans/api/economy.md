@@ -39,7 +39,9 @@ api.transfer(buyer, seller, money, new BigDecimal("18.75"), "ChestShop", "3 gold
     });
 ```
 
-`transfer` 在同一笔事务里扣买家的钱、给卖家入账，支持离线和跨服账户。余额不足会正常返回 `INSUFFICIENT_FUNDS`；还可能返回 `INVALID_AMOUNT`、`SAME_ACCOUNT` 或 `TRANSFER_DISABLED`。商店应在 `SUCCESS` 后发货，修改玩家背包时按服务端要求调度。
+`transfer` 在同一笔事务里扣买家的钱、给卖家入账，支持离线和跨服账户。余额不足会正常返回 `INSUFFICIENT_FUNDS`；还可能返回 `INVALID_AMOUNT` 或 `SAME_ACCOUNT`。商店应在 `SUCCESS` 后发货，修改玩家背包时按服务端要求调度。
+
+`api.transfer` 的 `reason` 会显示在交易详情的「备注」栏。API 转账不受 `pay` 命令的 32 个字符备注上限和 `transfer.enabled` 开关限制，也不会播放收付款提示音。
 
 同服涉及同一账户的写入按受理顺序执行，跨服由数据库决定顺序。后一笔业务若要求前一笔成功，先检查结果，再用 `thenCompose` 提交。
 

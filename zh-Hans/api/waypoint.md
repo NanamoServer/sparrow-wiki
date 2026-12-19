@@ -4,6 +4,69 @@
 
 Waypoint 让一个本服玩家看到指向目标的标记。**观察者**是看到标记的玩家，**目标**是真实位置，**锚点**是标记的显示位置。目标很远时，标记可以投影到观察者附近；到达判定和距离文字仍使用真实目标。
 
+## 路标命令
+
+默认命令为 `/waypoint`，也可用 `/sparrow waypoint` 或 `/spr waypoint`。基础权限为 `sparrow.command.waypoint`。
+
+```text
+/waypoint track pos <x> <y> <z> [--world <world>] [options]
+/waypoint track player <player> [options]
+/waypoint track entity <entity> [options]
+/waypoint stop [--viewer <player>] [--id <id>]
+```
+
+- `pos` 默认使用执行者所在世界。玩家可以用 `~` 相对执行者定位，即使指定了其他观察者。控制台必须提供 `--world` 和绝对坐标。不支持 `^`。
+- `player` 接受玩家名、玩家 UUID 或只选中一名玩家的选择器。
+- `entity` 接受实体 UUID 或只选中一个实体的选择器。
+
+### 指定观察者和追踪 ID
+
+所有子命令都接受以下两个选项。
+
+- `--viewer <player>` 指定看到标记的本服在线玩家，默认是自己。控制台必须指定。为他人开始或停止追踪额外需要 `sparrow.command.waypoint.other`，自己追踪别人只需基础权限。
+- `--id <id>` 默认为 `default`。同一观察者可以同时看到多个不同 ID 的标记。重复使用同一 ID 会替换旧标记。`stop` 只停止该观察者对应 ID 的命令追踪，不影响插件通过 API 创建的追踪。
+
+### 追踪选项
+
+三种 `track` 命令都可以组合使用以下选项。`--item` 和 `--block` 只能选一个，均支持原版 ID 和已加载的 CraftEngine ID。
+
+| 选项 | 用途 |
+| - | - |
+| `--label <text>` | 支持 MiniMessage，含空格时用双引号包住整段文字。 |
+| `--item <id>` | 显示物品模型。 |
+| `--block <id>` | 显示方块模型。 |
+| `--scale <number>` | 缩放标记符号或模型，取正数，默认 `1`。 |
+| `--beam` | 添加光柱。 |
+| `--no-distance` | 隐藏距离文字。 |
+| `--follow-distance <blocks>` | 限制标记距观察者眼睛的最大距离，取正数，默认 `60` 格。距离文字仍显示真实距离。 |
+| `--move-tolerance <blocks>` | 累计位移超过此值时更新位置，默认 `0.05` 格。设为 `0` 时每次移动都更新。 |
+| `--hide-within <blocks>` | 距目标不超过此半径时隐藏标记，离开后恢复。取非负数，默认 `0` 关闭。 |
+| `--stop-on <event>` | 到达时停止用 `arrival`，丢失目标时停止用 `loss`，任一情况都停止用 `both`。 |
+
+默认情况下，到达或丢失目标只会暂时隐藏标记。`arrival` 和 `both` 要求 `--hide-within` 大于 `0`。首次查找时找不到目标不会触发 `loss`。例如，成功定位队友后，队友下线或切换到其他世界才会触发它。
+
+### 命令示例
+
+**引导玩家到北门。** 在控制台为 Alex 标记北门。Alex 进入 5 格范围后追踪结束，离开也不会再次显示。
+
+```text
+waypoint track pos 120 64 -300 --world world --viewer Alex --id gate --label "<gold>北门</gold>" --beam --hide-within 5 --stop-on arrival
+```
+
+**同时跟随队友和标记营地。** 在游戏内执行前两条命令，在自己东边 30 格处标记营地并跟随 Steve。第三条只移除营地标记。
+
+```text
+/waypoint track pos ~30 ~ ~ --id camp --block minecraft:campfire
+/waypoint track player Steve --id team --item minecraft:compass --stop-on loss
+/waypoint stop --id camp
+```
+
+**追踪最近的村民。** 执行时选定一名村民。之后即使另一个村民离你更近，标记也会继续跟随原来的村民。
+
+```text
+/waypoint track entity @e[type=minecraft:villager,sort=nearest,limit=1] --id trader --label "交易员" --no-distance
+```
+
 ## 创建和管理追踪
 
 将 Sparrow 加入插件的编译依赖，并声明运行时依赖 Sparrow。入口是 `net.momirealms.sparrow.service.waypoint.Waypoint`，调用顺序为 `Waypoint.builder().target(target).track(viewer)`。其中 `target` 必填，`viewer` 必须是已经进入本服游戏的 Bukkit `Player`。在 `track` 之前可设置名称、样式、距离和回调。
