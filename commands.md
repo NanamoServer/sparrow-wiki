@@ -14,8 +14,8 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 
 | Command | Purpose | Permission |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.money.inspect` |
-| `/money balance <player>`, `/money bal <player>` | Show a player’s balance | `sparrow.command.economy.money.inspect.other` |
+| `/money`, `/money balance` | Show your balance | `sparrow.command.economy.money.inspect` |
+| `/money <player>`, `/money balance <player>` | Show a player’s balance | `sparrow.command.economy.money.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | Set a wallet balance | `sparrow.command.economy.money.set` |
@@ -26,6 +26,16 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 | `/money history transaction <id>` | Inspect one transaction | `sparrow.command.economy.history` |
 
 When `transfer.allow-offline-recipient` is off, paying an offline player also requires `sparrow.command.economy.money.pay.offline`. If `transfer.permission` is set, the sender also needs that permission. History lists accept `--min`, `--max` and `--within`.
+
+### Primary currency commands
+
+The primary currency is the one set by `vault.currency` in `economy.yml`, money by default. These commands are unavailable when `vault.enabled` is `false`. See [Multi-currency economy](https://nanamoserver.github.io/sparrow-wiki/features/economy.mdx).
+
+| Command | Purpose | Permission |
+| - | - | - |
+| `/pay <player> <amount> [note]` | Pay a player with the primary currency | `sparrow.command.economy.money.pay` |
+| `/balance`, `/bal` | Show your primary currency balance | `sparrow.command.economy.money.inspect` |
+| `/balance <player>`, `/bal <player>` | Show a player’s primary currency balance | `sparrow.command.economy.money.inspect.other` |
 
 ## Plugin management
 

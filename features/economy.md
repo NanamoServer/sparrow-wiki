@@ -2,7 +2,7 @@
 
 Source: <https://nanamoserver.github.io/sparrow-wiki/features/economy>
 
-Set `economy: true` in `modules.yml` and restart. Use `/money` or `/eco` for money and `/point` for points. Each wallet starts at zero for each currency.
+Set `economy: true` in `modules.yml` and restart. Use `/money` or `/eco` for money and `/point` for points. Money is also the default primary currency, so `/pay` and `/balance` work with it directly. Each wallet starts at zero for each currency.
 
 ## Command and permission reference
 
@@ -10,8 +10,8 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 
 | Command | Purpose | Permission |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | Show your balance | `sparrow.command.economy.money.inspect` |
-| `/money balance <player>`, `/money bal <player>` | Show a player’s balance | `sparrow.command.economy.money.inspect.other` |
+| `/money`, `/money balance` | Show your balance | `sparrow.command.economy.money.inspect` |
+| `/money <player>`, `/money balance <player>` | Show a player’s balance | `sparrow.command.economy.money.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | Set a wallet balance | `sparrow.command.economy.money.set` |
@@ -22,6 +22,26 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 | `/money history transaction <id>` | Inspect one transaction | `sparrow.command.economy.history` |
 
 When `transfer.allow-offline-recipient` is off, paying an offline player also requires `sparrow.command.economy.money.pay.offline`. If `transfer.permission` is set, the sender also needs that permission. History lists accept `--min`, `--max` and `--within`.
+
+If a player’s name matches a subcommand such as `pay` or `top`, `/money <player>` runs the subcommand. Use `/money balance <player>` for that player.
+
+## Primary currency commands
+
+The primary currency is the one set by `vault.currency` in `economy.yml`, money by default. These commands do the same as their `/money` counterparts, use the same permissions and work without Vault installed.
+
+| Command | Purpose | Permission |
+| - | - | - |
+| `/pay <player> <amount> [note]` | Pay a player with the primary currency | `sparrow.command.economy.money.pay` |
+| `/balance`, `/bal` | Show your primary currency balance | `sparrow.command.economy.money.inspect` |
+| `/balance <player>`, `/bal <player>` | Show a player’s primary currency balance | `sparrow.command.economy.money.inspect.other` |
+
+- Set `vault.enabled` to `false` to turn all of them off.
+- `/pay` is unavailable when `transfer.enabled` is `false` for the primary currency.
+- To rename or disable a command, edit `pay` and `balance` in `commands.yml`.
+
+Restart after changing any of these settings.
+
+**Check currency aliases before upgrading.** Names in a currency’s `commands.aliases` cannot match an existing Sparrow command. Remove `pay`, `balance` and `bal` from them before upgrading. Otherwise Sparrow will not start, and the console names the currency file at fault.
 
 ## Grant access by currency
 
@@ -51,7 +71,7 @@ Upgrades preserve existing language files. If exact balances still appear, edit 
   - `modules.yml` — Enable the economy module here.
   - `features`
     - `economy`
-      - `economy.yml` — Set history page size, retention and the Vault currency.
+      - `economy.yml` — Set history page size, retention and the primary currency.
       - `currencies`
         - `money.yml` — Display format, command aliases and transfer rules for money.
         - `point.yml` — Points display as whole numbers and disable player transfers by default.
@@ -60,8 +80,8 @@ Upgrades preserve existing language files. If exact balances still appear, edit 
 
 ```yaml
 vault:
-  enabled: true  # Enable the integration when Vault is installed.
-  currency: "money"  # Use the currency file name without .yml.
+  enabled: true  # Enable primary currency commands, plus the integration when Vault is installed.
+  currency: "money"  # Primary currency; use the file name without .yml.
 
 history:
   retention-days: 90  # Days from the transaction date; 0 keeps records indefinitely.

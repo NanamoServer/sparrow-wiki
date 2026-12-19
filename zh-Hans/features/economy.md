@@ -2,7 +2,7 @@
 
 原文：<https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy>
 
-在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money` 或 `/eco`，点券使用 `/point`。每种货币独立记账，新玩家余额为零。
+在 `modules.yml` 设置 `economy: true` 后重启。默认金币使用 `/money` 或 `/eco`，点券使用 `/point`。金币同时是默认的主货币，可以直接用 `/pay` 和 `/balance`。每种货币独立记账，新玩家余额为零。
 
 ## 命令与权限速查
 
@@ -10,8 +10,8 @@
 
 | 命令 | 用途 | 权限 |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.money.inspect` |
-| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的余额 | `sparrow.command.economy.money.inspect.other` |
+| `/money`, `/money balance` | 查看自己的余额 | `sparrow.command.economy.money.inspect` |
+| `/money <player>`, `/money balance <player>` | 查看指定玩家的余额 | `sparrow.command.economy.money.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | 设置余额 | `sparrow.command.economy.money.set` |
@@ -22,6 +22,26 @@
 | `/money history transaction <id>` | 查看整笔交易 | `sparrow.command.economy.history` |
 
 当 `transfer.allow-offline-recipient` 关闭时，向离线玩家转账还需要 `sparrow.command.economy.money.pay.offline`。配置了 `transfer.permission` 时，付款人还须拥有该权限。查账列表接受 `--min`、`--max` 和 `--within`。
+
+玩家名与 `pay`、`top` 等子命令相同时，`/money <player>` 会被当作子命令。查这名玩家请用 `/money balance <player>`。
+
+## 主货币命令
+
+主货币是 `economy.yml` 中 `vault.currency` 指定的币种，默认是金币。这些命令与 `/money` 下的对应命令效果相同，也使用同一组权限，不装 Vault 也能用。
+
+| 命令 | 用途 | 权限 |
+| - | - | - |
+| `/pay <player> <amount> [note]` | 用主货币转账 | `sparrow.command.economy.money.pay` |
+| `/balance`, `/bal` | 查看自己的主货币余额 | `sparrow.command.economy.money.inspect` |
+| `/balance <player>`, `/bal <player>` | 查看指定玩家的主货币余额 | `sparrow.command.economy.money.inspect.other` |
+
+- 将 `vault.enabled` 设为 `false` 后，这些命令都不可用。
+- 主货币的 `transfer.enabled` 为 `false` 时，没有 `/pay`。
+- 要改名或单独关闭，编辑 `commands.yml` 中的 `pay` 和 `balance`。
+
+以上设置修改后都需要重启。
+
+**升级前请检查币种别名。** 币种文件的 `commands.aliases` 不能与 Sparrow 已有的命令重名。如果其中写了 `pay`、`balance` 或 `bal`，请先删掉再升级，否则 Sparrow 无法启动，控制台会指出是哪个币种文件。
 
 ## 按币种授权
 
@@ -51,7 +71,7 @@
   - `modules.yml` — 在这里启用 economy 模块。
   - `features`
     - `economy`
-      - `economy.yml` — 设置查账页大小、流水保留天数和 Vault 币种。
+      - `economy.yml` — 设置查账页大小、流水保留天数和主货币。
       - `currencies`
         - `money.yml` — 金币的显示格式、命令别名和转账规则。
         - `point.yml` — 点券默认显示整数，并关闭玩家转账。
@@ -60,8 +80,8 @@
 
 ```yaml
 vault:
-  enabled: true  # 安装 Vault 时启用兼容。
-  currency: "money"  # 填写币种文件名，不带 .yml。
+  enabled: true  # 启用主货币命令，安装 Vault 时同时启用兼容。
+  currency: "money"  # 主货币，填写币种文件名，不带 .yml。
 
 history:
   retention-days: 90  # 从成交时间起算，0 表示永久保留。

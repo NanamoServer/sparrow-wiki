@@ -14,8 +14,8 @@
 
 | 命令 | 用途 | 权限 |
 | - | - | - |
-| `/money`, `/money balance`, `/money bal` | 查看自己的余额 | `sparrow.command.economy.money.inspect` |
-| `/money balance <player>`, `/money bal <player>` | 查看指定玩家的余额 | `sparrow.command.economy.money.inspect.other` |
+| `/money`, `/money balance` | 查看自己的余额 | `sparrow.command.economy.money.inspect` |
+| `/money <player>`, `/money balance <player>` | 查看指定玩家的余额 | `sparrow.command.economy.money.inspect.other` |
 | `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | 设置余额 | `sparrow.command.economy.money.set` |
@@ -26,6 +26,16 @@
 | `/money history transaction <id>` | 查看整笔交易 | `sparrow.command.economy.history` |
 
 当 `transfer.allow-offline-recipient` 关闭时，向离线玩家转账还需要 `sparrow.command.economy.money.pay.offline`。配置了 `transfer.permission` 时，付款人还须拥有该权限。查账列表接受 `--min`、`--max` 和 `--within`。
+
+### 主货币命令
+
+主货币是 `economy.yml` 中 `vault.currency` 指定的币种，默认是金币。`vault.enabled` 为 `false` 时没有这些命令，详见[多货币经济](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/economy.mdx)。
+
+| 命令 | 用途 | 权限 |
+| - | - | - |
+| `/pay <player> <amount> [note]` | 用主货币转账 | `sparrow.command.economy.money.pay` |
+| `/balance`, `/bal` | 查看自己的主货币余额 | `sparrow.command.economy.money.inspect` |
+| `/balance <player>`, `/bal <player>` | 查看指定玩家的主货币余额 | `sparrow.command.economy.money.inspect.other` |
 
 ## 插件管理
 
