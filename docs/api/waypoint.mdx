@@ -4,6 +4,69 @@ title: 📍 Waypoint API
 
 A waypoint shows one local player a marker for a target. The **viewer** sees the marker, the **target** is the real location, and the **anchor** is where the marker is drawn. A distant target can have an anchor close to the viewer. Arrival checks and distance labels still use the real target.
 
+## Waypoint commands
+
+Use `/waypoint`, `/sparrow waypoint` or `/spr waypoint`. The base permission is `sparrow.command.waypoint`.
+
+```text
+/waypoint track pos <x> <y> <z> [--world <world>] [options]
+/waypoint track player <player> [options]
+/waypoint track entity <entity> [options]
+/waypoint stop [--viewer <player>] [--id <id>]
+```
+
+- `pos` defaults to the sender’s world. Players can use `~` relative to the sender, even with another viewer. The console requires `--world` and absolute coordinates. Local coordinates (`^`) are unsupported.
+- `player` accepts a player name, a player UUID or a selector matching one player.
+- `entity` accepts an entity UUID or a selector matching one entity.
+
+### Viewer and waypoint ID
+
+All four commands accept these options.
+
+- `--viewer <player>` selects the online player on this server who sees the marker. It defaults to you and is required from the console. Starting or stopping a waypoint for someone else also requires `sparrow.command.waypoint.other`. Following someone yourself only requires the base permission.
+- `--id <id>` defaults to `default`. Use distinct IDs to show several markers to one viewer. Reusing an ID replaces that viewer’s previous marker. `stop` only ends the matching command waypoint for that viewer. It leaves API sessions untouched.
+
+### Tracking options
+
+All three `track` commands accept the options below. Choose at most one of `--item` and `--block`. Both accept vanilla IDs and loaded CraftEngine IDs.
+
+| Option | Effect |
+| --- | --- |
+| `--label <text>` | Use MiniMessage for the label. Enclose text containing spaces in double quotes. |
+| `--item <id>` | Show an item model. |
+| `--block <id>` | Show a block model. |
+| `--scale <number>` | Scale the symbol or model by a positive factor (default `1`). |
+| `--beam` | Add a beam. |
+| `--no-distance` | Hide the distance text. |
+| `--follow-distance <blocks>` | Limit the distance from the viewer’s eyes to the marker (positive, default `60` blocks). The text still shows the real distance. |
+| `--move-tolerance <blocks>` | Update the position when accumulated movement exceeds this nonnegative threshold (default `0.05` blocks). Use `0` for every movement. |
+| `--hide-within <blocks>` | Hide the marker at or inside this radius and show it again on leaving. Use a nonnegative radius (default `0`, disabled). |
+| `--stop-on <event>` | Stop on arrival (`arrival`), on losing the target (`loss`), or on either event (`both`). |
+
+By default, arrival and target loss only hide the marker temporarily. Both `arrival` and `both` require a positive `--hide-within` radius. Loss occurs only after the target was found, for example when a teammate disconnects or changes worlds.
+
+### Command examples
+
+**Guide a player to the north gate.** Run this from the console. Tracking ends when Alex comes within 5 blocks of the gate. Walking away will not bring the marker back.
+
+```text
+waypoint track pos 120 64 -300 --world world --viewer Alex --id gate --label "<gold>North Gate</gold>" --beam --hide-within 5 --stop-on arrival
+```
+
+**Mark camp and follow a teammate.** Run the first two commands in game to mark camp 30 blocks east of you and follow Steve. The third removes only the camp marker.
+
+```text
+/waypoint track pos ~30 ~ ~ --id camp --block minecraft:campfire
+/waypoint track player Steve --id team --item minecraft:compass --stop-on loss
+/waypoint stop --id camp
+```
+
+**Follow the nearest villager.** The selector picks one villager when you run the command. The marker stays with that villager even if another one comes closer.
+
+```text
+/waypoint track entity @e[type=minecraft:villager,sort=nearest,limit=1] --id trader --label "Trader" --no-distance
+```
+
 ## Starting and managing a session
 
 Add Sparrow as a compile-time dependency and declare a runtime dependency on the plugin. The entry point is `net.momirealms.sparrow.service.waypoint.Waypoint`. Call `Waypoint.builder().target(target).track(viewer)` with a target and a Bukkit `Player` who has entered play on the local server. Set the label, style, distances and callbacks before calling `track`.

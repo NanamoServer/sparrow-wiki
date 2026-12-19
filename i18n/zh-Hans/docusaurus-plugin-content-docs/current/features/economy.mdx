@@ -17,7 +17,7 @@ import PluginFileTree from '@site/src/components/PluginFileTree';
 | `/money give <player> <amount> [reason] [-s]` | 增加余额 | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | 扣除余额 | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | 设置余额 | `sparrow.command.economy.money.set` |
-| `/money pay <player> <amount>` | 转账 | `sparrow.command.economy.money.pay` |
+| `/money pay <player> <amount> [note]` | 转账，可附最多 32 个字符的备注 | `sparrow.command.economy.money.pay` |
 | `/money top [limit]` | 打开富豪榜 | `sparrow.command.economy.money.top` |
 | `/money history all` | 查看币种流水 | `sparrow.command.economy.history` |
 | `/money history player <player>` | 按玩家查账 | `sparrow.command.economy.history` |
@@ -96,6 +96,8 @@ transfer:
   enabled: true  # 允许玩家使用 pay 转账。
   allow-offline-recipient: false  # false 要求普通付款人的收款对象在任一服在线。
   permission: ""  # 留空表示不额外要求付款权限。
+  send-sound: ""  # 默认关闭付款提示音。
+  receive-sound: "minecraft:entity.experience_orb.pickup,0.6,1.2"  # 在线收款提示音。
 ```
 
 ### point.yml
@@ -117,6 +119,9 @@ balance:
 transfer:
   enabled: false  # 关闭玩家转账，管理员仍可增扣。
   allow-offline-recipient: false  # false 要求普通付款人的收款对象在任一服在线。
+  permission: ""
+  send-sound: ""  # 默认关闭付款提示音。
+  receive-sound: "minecraft:entity.experience_orb.pickup,0.6,1.2"  # 在线收款提示音。
 ```
 
 ## 设置币种
@@ -124,6 +129,20 @@ transfer:
 在 `plugins/Sparrow/features/economy/currencies/` 中编辑币种文件。文件名是币种 ID；想把金币改叫「云币」，只改 `money.yml` 的 `display.name`。`commands.aliases` 决定命令名，`display.format` 和 `display.short-format` 可以使用 `<amount>`、`<name>`、`<symbol>`。`balance.precision` 支持 0～2；设为 2 时，实际余额 123.4993 显示为 123.49。
 
 `transfer.enabled` 控制玩家转账；默认金币可转，点券不可转。`transfer.permission` 可以额外限制付款人。`transfer.allow-offline-recipient` 默认关闭，玩家仍可向其他服的在线玩家转账。管理员可以给离线钱包增扣款；给在线目标增扣时，对方会收到通知，命令末尾加 `--silent` 或 `-s` 可静默操作。
+
+## 转账备注与提示音
+
+例如，输入 `/money pay Steve 100 购买钻石`，即可向 Steve 转账 100 金币并附上「购买钻石」。金额后面的文字都是备注，可以包含空格，无需加引号。备注按纯文本显示，最多 **32 个字符**，超长时整笔转账会被拒绝。
+
+转账成功后，付款人和在线收款人都能在同一条通知中看到对方的名字、金额、自己的余额和备注。省略备注时，通知中也会省略这部分。全服流水的「原因」列直接显示备注，未填写时显示 `—`。点开交易详情可查看付款人、收款人和备注。
+
+### 按币种设置提示音
+
+在各币种文件的 `transfer` 下设置 `send-sound` 和 `receive-sound`。默认只有在线收款人听到经验球拾取声。旧配置缺少这两项时也使用相同的默认值。
+
+音效格式为 `音效 ID,音量,音调`。例如，设置 `send-sound: "minecraft:block.note_block.hat,0.5,1.0"` 可以让付款人也听到提示音。支持资源包中的自定义音效。将对应项设为 `""` 或把音量设为 `0` 即可关闭。
+
+只有玩家使用 `pay` 成功转账时才播放提示音。跨服转账时，双方分别使用各自所在服务器的币种配置。离线收款人上线后不会补播。转账失败、管理员调整余额和其他插件通过 API 转账都不会触发这些音效。
 
 ## 富豪榜与查账
 

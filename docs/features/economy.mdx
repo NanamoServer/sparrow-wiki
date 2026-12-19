@@ -17,7 +17,7 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | Set a wallet balance | `sparrow.command.economy.money.set` |
-| `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.money.pay` |
+| `/money pay <player> <amount> [note]` | Pay a player with an optional note of up to 32 characters | `sparrow.command.economy.money.pay` |
 | `/money top [limit]` | Open the rich list | `sparrow.command.economy.money.top` |
 | `/money history all` | Browse currency history | `sparrow.command.economy.history` |
 | `/money history player <player>` | Filter history by player | `sparrow.command.economy.history` |
@@ -96,6 +96,8 @@ transfer:
   enabled: true  # Allow player payments with pay.
   allow-offline-recipient: false  # When false, ordinary players can pay recipients online on any backend.
   permission: ""  # Leave empty to require no additional payment permission.
+  send-sound: ""  # The sender hears no sound by default.
+  receive-sound: "minecraft:entity.experience_orb.pickup,0.6,1.2"  # Sound for online recipients.
 ```
 
 ### point.yml
@@ -117,6 +119,9 @@ balance:
 transfer:
   enabled: false  # Disable player transfers; admins can still credit or debit wallets.
   allow-offline-recipient: false  # When false, ordinary players can pay recipients online on any backend.
+  permission: ""
+  send-sound: ""  # The sender hears no sound by default.
+  receive-sound: "minecraft:entity.experience_orb.pickup,0.6,1.2"  # Sound for online recipients.
 ```
 
 ## Configure a currency
@@ -124,6 +129,20 @@ transfer:
 Edit currency files under `plugins/Sparrow/features/economy/currencies/`. The file name is the currency ID. To rename money for players, edit `display.name` in `money.yml`. Set command names in `commands.aliases`. Both `display.format` and `display.short-format` accept `<amount>`, `<name>` and `<symbol>`. `balance.precision` accepts 0 through 2. At precision 2, a balance of 123.4993 displays as 123.49.
 
 `transfer.enabled` controls player transfers. Money allows them by default and points disable them. Set `transfer.permission` to require an additional permission. With `transfer.allow-offline-recipient` off (the default), players can still pay someone online on another backend. Administrators can credit or debit offline wallets. Online targets receive a notice unless the administrator appends `--silent` or `-s`.
+
+## Transfer notes and sounds
+
+For example, `/money pay Steve 100 diamond purchase` sends Steve 100 coins with the note “diamond purchase”. Everything after the amount is plain text. Spaces are allowed and no quotes are needed. If the note exceeds **32 characters**, Sparrow rejects the entire transfer.
+
+After a successful payment, the sender and the online recipient each see the other player’s name, the amount, their own balance and the note in one message. If there is no note, the message omits it. The Reason column in the full history shows the note or `—` when blank. Open the transaction to see the sender, recipient and any note.
+
+### Configure sounds per currency
+
+Set `send-sound` and `receive-sound` under `transfer` in each currency file. By default, only the online recipient hears the experience orb pickup sound. Existing files without these settings use the same defaults.
+
+Use the format `sound ID,volume,pitch`. For example, set `send-sound: "minecraft:block.note_block.hat,0.5,1.0"` to give the sender an audible confirmation. Custom resource pack sounds are supported. Set either sound to `""` or its volume to `0` to disable it.
+
+Only successful player payments through `pay` trigger these sounds. For cross-server transfers, each player hears the sound configured on their own server. Offline recipients hear no sound when they return. Failed payments, administrator balance changes and transfers through the API are silent.
 
 ## Rankings and transaction history
 

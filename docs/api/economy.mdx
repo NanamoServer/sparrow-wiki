@@ -39,7 +39,9 @@ api.transfer(buyer, seller, money, new BigDecimal("18.75"), "ChestShop", "3 gold
     });
 ```
 
-Use `transfer` to debit the buyer and credit the seller in one transaction, including offline and cross-server accounts. Insufficient funds returns `INSUFFICIENT_FUNDS` normally. Other refusals include `INVALID_AMOUNT`, `SAME_ACCOUNT` and `TRANSFER_DISABLED`. Deliver items only after `SUCCESS`, scheduling inventory changes on the appropriate server thread.
+Use `transfer` to debit the buyer and credit the seller in one transaction, including offline and cross-server accounts. Insufficient funds returns `INSUFFICIENT_FUNDS` normally. Other refusals include `INVALID_AMOUNT` and `SAME_ACCOUNT`. Deliver items only after `SUCCESS`, scheduling inventory changes on the appropriate server thread.
+
+Transaction details show the `reason` passed to `api.transfer` as the transfer note. The 32-character note limit, transfer switch and payment sounds apply only to the player `pay` command.
 
 On one backend, writes sharing an account run in acceptance order. The database orders writes across backends. If a second operation requires the first to succeed, check its status before submitting the second with `thenCompose`.
 

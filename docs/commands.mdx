@@ -19,7 +19,7 @@ Permissions follow `sparrow.command.economy.<currency ID>.<action>`. The example
 | `/money give <player> <amount> [reason] [-s]` | Credit a wallet | `sparrow.command.economy.money.give` |
 | `/money take <player> <amount> [reason] [-s]` | Debit a wallet | `sparrow.command.economy.money.take` |
 | `/money set <player> <amount> [reason] [-s]` | Set a wallet balance | `sparrow.command.economy.money.set` |
-| `/money pay <player> <amount>` | Pay a player | `sparrow.command.economy.money.pay` |
+| `/money pay <player> <amount> [note]` | Pay a player with an optional note of up to 32 characters | `sparrow.command.economy.money.pay` |
 | `/money top [limit]` | Open the rich list | `sparrow.command.economy.money.top` |
 | `/money history all` | Browse currency history | `sparrow.command.economy.history` |
 | `/money history player <player>` | Filter history by player | `sparrow.command.economy.history` |
@@ -149,6 +149,17 @@ The default [greetings rules](./features/greetings.mdx) use these permissions.
 | `/color <color> [player]` | Dye the main-hand item. | `sparrow.command.color[.other]` |
 | `/more [amount] [player] [--silent]` | Replenish or copy the main-hand item. | `sparrow.command.more` |
 | `/head [source] [amount] [player] [--dynamic] [--force] [--silent]` | Obtain a player head or a textured head. | `sparrow.command.head[.other]` |
+
+## Waypoints
+
+Showing or stopping a marker for another viewer with `--viewer <player>` requires `sparrow.command.waypoint.other` in addition to the base permission. Following another player yourself only requires the base permission. See [command options and examples](./api/waypoint.mdx#waypoint-commands).
+
+| Command | Purpose | Permission |
+| --- | --- | --- |
+| `/waypoint track pos <x> <y> <z> [--world <world>] [options]` | Mark a fixed position. | `sparrow.command.waypoint[.other]` |
+| `/waypoint track player <player> [options]` | Follow a player on this server. | `sparrow.command.waypoint[.other]` |
+| `/waypoint track entity <entity> [options]` | Follow a loaded entity. | `sparrow.command.waypoint[.other]` |
+| `/waypoint stop [--viewer <player>] [--id <id>]` | Stop the command waypoint with this ID (default `default`). | `sparrow.command.waypoint[.other]` |
 
 ## Messages and displays
 
