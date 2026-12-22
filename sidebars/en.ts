@@ -19,6 +19,7 @@ const sidebars: SidebarsConfig = {
         'features/player-limit',
         'features/death-messages',
         'features/greetings',
+        'features/routine',
         'features/ban',
         'features/back',
         'features/rtp',
