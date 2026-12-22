@@ -45,6 +45,9 @@ The primary currency is the one set by `vault.currency` in `economy.yml`, money 
 | `/sparrow feature-list` | Open the module management dialog (players only). | `sparrow.command.admin.feature` |
 | `/sparrow feature-enable <feature>` | Enable a module immediately without saving its switch. | `sparrow.command.admin.feature` |
 | `/sparrow feature-disable <feature>` | Disable a module immediately without saving its switch. | `sparrow.command.admin.feature` |
+| `/sparrow routine list` | List [scheduled routines](https://nanamoserver.github.io/sparrow-wiki/features/routine.mdx) and their next check times. | `sparrow.command.admin.routine` |
+| `/sparrow routine run <name>` | Run a routine once, right now. | `sparrow.command.admin.routine` |
+| `/sparrow routine reload` | Reload routine files. | `sparrow.command.admin.routine` |
 
 Use `death_messages` as the feature name to manage [Death messages](https://nanamoserver.github.io/sparrow-wiki/features/death-messages.mdx). Edit `modules.yml` to keep module switches after a reload or restart.
 

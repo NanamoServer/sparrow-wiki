@@ -45,6 +45,9 @@
 | `/sparrow feature-list` | 玩家打开模块管理窗口。 | `sparrow.command.admin.feature` |
 | `/sparrow feature-enable <feature>` | 立即启用模块，不保存开关。 | `sparrow.command.admin.feature` |
 | `/sparrow feature-disable <feature>` | 立即停用模块，不保存开关。 | `sparrow.command.admin.feature` |
+| `/sparrow routine list` | 查看[定时任务](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/routine.mdx)和下次检查时间。 | `sparrow.command.admin.routine` |
+| `/sparrow routine run <任务名>` | 立即执行一次任务。 | `sparrow.command.admin.routine` |
+| `/sparrow routine reload` | 重载定时任务文件。 | `sparrow.command.admin.routine` |
 
 管理[死亡消息](https://nanamoserver.github.io/sparrow-wiki/zh-Hans/features/death-messages.mdx)时，模块名填写 `death_messages`。需要在重载或重启后保留模块开关时，请修改 `modules.yml`。
 
