@@ -100,6 +100,7 @@ The default [greetings rules](https://nanamoserver.github.io/sparrow-wiki/featur
 | `/afk [player <on\|off> [-s]]` | Toggle your own [AFK](https://nanamoserver.github.io/sparrow-wiki/features/afk.mdx) status, or set it for a local player. | `sparrow.command.afk[.other]` |
 | `/suicide` | Kill yourself. | `sparrow.command.suicide` |
 | `/patrol [targets]` | Cycle through players for patrol, including across servers. | `sparrow.command.patrol` |
+| `/pmsg <player>` | Send an anonymous [activity check](https://nanamoserver.github.io/sparrow-wiki/features/patrol.mdx) to a player, including across servers. | `sparrow.command.pmsg` |
 | `/force-say <player> <text>` | Make a local player send a chat message. | `sparrow.command.force_say` |
 | `/sudo <player> <command>` | Make a player execute a command with their own permissions, including across servers. | `sparrow.command.sudo` |
 
